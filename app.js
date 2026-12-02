@@ -545,7 +545,12 @@ function renderResults(filtered, tripType, originCode, budget, grid, countLabel,
         return;
     }
 
-    countLabel.innerText = `Found ${filtered.length} destinations ${isLive ? '(Live)' : ''}`;
+    // Live and sample results must never be indistinguishable. Sample rows come from
+    // MOCK_DATA (app.js) and their prices are illustrative, so the label says so.
+    countLabel.innerText = isLive
+        ? `Found ${filtered.length} destinations (Live)`
+        : `${filtered.length} sample destinations — not live prices`;
+
 
     const costs = filtered.map(x => tripType === 'round' ? x.price_round : x.price_one).sort((a, b) => a - b);
     const medianCost = costs[Math.floor(costs.length / 2)] || 1;
@@ -598,7 +603,9 @@ function renderResults(filtered, tripType, originCode, budget, grid, countLabel,
                      onerror="this.src='https://images.unsplash.com/photo-1436491865332-7a61a109cc05?q=80&w=800'; this.onerror=null;"
                      class="card-image w-full h-full object-cover transition-transform duration-700">
                 <div class="absolute top-4 right-4">
-                     <span class="bg-emerald-100 text-emerald-700 text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wider">Direct</span>
+                     ${isLive
+                        ? '<span class="bg-emerald-100 text-emerald-700 text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wider">Live fare</span>'
+                        : '<span class="bg-slate-800 text-white text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wider">Sample</span>'}
                 </div>
                 <div class="prediction-badge ${predictionClass}">
                     ${prediction}
