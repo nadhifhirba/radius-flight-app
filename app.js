@@ -696,6 +696,12 @@ function toggleMenu() {
     const opening = menu.classList.toggle('menu-open');
     menu.classList.toggle('menu-closed');
     menu.setAttribute('aria-hidden', opening ? 'false' : 'true');
+    // A closed overlay must not keep its links in the tab order.
+    if (opening) {
+        menu.removeAttribute('inert');
+    } else {
+        menu.setAttribute('inert', '');
+    }
 }
 
 document.addEventListener('click', (e) => {
