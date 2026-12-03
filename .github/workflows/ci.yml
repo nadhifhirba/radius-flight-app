@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    name: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Build CSS
+        run: npm run build
+
+      - name: Committed CSS matches source
+        run: |
+          if ! git diff --quiet -- tailwind.css; then
+            echo "tailwind.css is stale — run 'npm run build' and commit the result."
+            git diff --stat -- tailwind.css
+            exit 1
+          fi
+          echo "tailwind.css is up to date."
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Python syntax check
+        run: python -m py_compile api/search.py api/health.py && echo "python api compiles."
+
+      - name: Node syntax check
+        run: node --check api/subscribe.js && node --check api/config.js && node --check app.js && echo "js syntax ok."
