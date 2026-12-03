@@ -40,4 +40,4 @@ jobs:
         run: python -m py_compile api/search.py api/health.py && echo "python api compiles."
 
       - name: Node syntax check
-        run: node --check api/subscribe.js && node --check api/config.js && node --check app.js && echo "js syntax ok."
+        run: node --check api/subscribe.js && node --check app.js && for f in js/*.js; do node --check "$f"; done && echo "js syntax ok."
