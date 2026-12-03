@@ -8,11 +8,11 @@ Radius is a "Reverse Search" flight discovery engine designed to help travelers 
 ## ✨ Features
 
 - **Budget-First Discovery**: Specify your maximum budget and see every possible destination you can fly to.
-- **Real-Time Amadeus Pricing**: Integrated with the Amadeus API for live, up-to-date flight costs.
+- **Real Live Fares**: the API reads Google Flights shopping results through the `flights` Python package, caches them in Redis, and labels the rest as samples.
 - **Interactive Budget Map**: Explore destinations globally on an interactive map with color-coded price markers.
 - **Smart Math Badges**:
-  - **Deal Meter**: Instantly see if a flight is a "Great Value" compared to historical averages.
-  - **Trip Est**: includes estimated hotel costs to give you the "real" price of a weekend away.
+  - **Deal Meter**: compares this search's prices with each other; it is not a historical-price claim.
+  - **Trip Est**: shows the returned fare plus a hotel estimate; round-trip prices are marked as estimates.
 - **Hidden Gem Alerts**: Highlights under-the-radar destinations that offer incredible value.
 - **Night Flight (Dark Mode)**: Refined dark theme for nocturnal travelers with high-contrast accessibility.
 - **Search Persistence**: Automatically remembers your recent journeys for quick re-entry.
@@ -25,13 +25,13 @@ Radius is a "Reverse Search" flight discovery engine designed to help travelers 
 - **UI Architecture**: Tailwind CSS
 - **Maps**: Leaflet.js
 - **Icons**: Lucide Icons
-- **Backend API**: Amadeus Global Distribution System (GDS) via Node.js
-- **Deployment**: Netlify Serverless Functions
+- **Backend API**: Google Flights shopping results scraped by a Vercel Python function (`flights`), with Upstash Redis caching
+- **Deployment**: Vercel (the Netlify config is not the live target)
 
 
 ## 📖 Documentation
 
-- [Deployment Guide](./docs/DEPLOYMENT_GUIDE.md): Instructions for deploying to Netlify and using Amadeus API.
+- [Deployment Guide](./docs/DEPLOYMENT_GUIDE.md): legacy Netlify/Amadeus notes; the live app runs on Vercel with a Python function.
 - [Update Guide](./docs/UPDATE_GUIDE.md): How to keep the app and its data fresh.
 
 ## 📄 License
@@ -42,4 +42,4 @@ This project is proprietary. All rights are reserved by **NHADesign (Nadhif Hirb
 ---
 
 Consciously Designed by NHADesign.
-Powered by Amadeus API.
+Live search runs on Vercel and Google Flights data. No Amadeus key is used.
