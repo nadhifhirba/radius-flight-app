@@ -37,9 +37,7 @@
     </script>
     <script async src="/_vercel/insights/script.js"></script>
 
-    <!-- Favicon (SVG) -->
-    <link rel="icon"
-        href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>✈️</text></svg>">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
 
     <!-- PWA & Mobile Optimization -->
     <link rel="manifest" href="manifest.json">
@@ -69,7 +67,9 @@
 
 
     <link rel="stylesheet" href="tailwind.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <script src="https://accounts.google.com/gsi/client" async defer></script>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
         integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
@@ -77,35 +77,37 @@
 </head>
 
 <body class="antialiased selection:bg-[#0EA5E9] selection:text-white overflow-x-hidden relative">
-    <!-- Grain Overlay (Global) -->
-    <div class="fixed inset-0 pointer-events-none grain-overlay z-0"></div>
+    <a href="#results-section" class="skip-link">Skip to results</a>
 
     <!-- Full Screen Menu Overlay -->
     <div id="fullscreen-menu" aria-hidden="true"
         class="fixed inset-0 z-50 flex flex-col justify-between bg-white text-slate-900 menu-closed transition-transform duration-[800ms] ease-[cubic-bezier(0.76,0,0.24,1)] overflow-hidden">
         <div
             class="relative z-10 w-full px-6 py-6 md:px-12 md:py-8 flex justify-between items-center text-lg font-medium tracking-tight">
-            <div class="tracking-tighter font-semibold">radius.</div>
-            <button onclick="toggleMenu()" class="cursor-pointer hover:text-sky-500 transition-colors">
+            <div class="brand tracking-tighter font-semibold">
+                <svg viewBox="0 0 32 32" class="brand-mark" aria-hidden="true" focusable="false"><path d="M25.61 18.76A10 10 0 1 1 25.61 13.24" fill="none" stroke="currentColor" stroke-width="3"/><path d="M16 16H30" stroke="#0EA5E9" stroke-width="3"/><circle cx="16" cy="16" r="2.2" fill="currentColor"/></svg>
+                <span>radius.</span>
+            </div>
+            <button onclick="toggleMenu()" class="tap cursor-pointer hover:text-sky-700 transition-colors">
                 Close
             </button>
         </div>
         <div class="relative z-10 flex-1 flex flex-col justify-center items-center gap-2 md:gap-6">
             <a href="#" class="group relative overflow-hidden">
                 <span
-                    class="block text-5xl md:text-7xl lg:text-8xl tracking-tighter font-light hover:text-sky-500 transition-colors duration-300">
+                    class="block text-5xl md:text-7xl lg:text-8xl tracking-tighter font-light hover:text-sky-700 transition-colors duration-300">
                     Search
                 </span>
             </a>
             <a href="#" class="group relative overflow-hidden">
                 <span
-                    class="block text-5xl md:text-7xl lg:text-8xl tracking-tighter font-light hover:text-sky-500 transition-colors duration-300">
+                    class="block text-5xl md:text-7xl lg:text-8xl tracking-tighter font-light hover:text-sky-700 transition-colors duration-300">
                     About
                 </span>
             </a>
             <a href="#" onclick="triggerGoogleSignIn()" id="account-link" class="group relative overflow-hidden">
                 <span
-                    class="block text-5xl md:text-7xl lg:text-8xl tracking-tighter font-light hover:text-sky-500 transition-colors duration-300">
+                    class="block text-5xl md:text-7xl lg:text-8xl tracking-tighter font-light hover:text-sky-700 transition-colors duration-300">
                     Account
                 </span>
             </a>
@@ -117,11 +119,11 @@
             <div id="google-signin-hidden" style="display: none;"></div>
         </div>
         <div
-            class="relative z-10 w-full px-6 py-6 md:px-12 md:pb-12 flex flex-col md:flex-row justify-between items-end text-sm md:text-base text-slate-400">
+            class="relative z-10 w-full px-6 py-6 md:px-12 md:pb-12 flex flex-col md:flex-row justify-between items-end text-sm md:text-base text-slate-600">
             <div class="flex gap-4 md:gap-8 mb-4 md:mb-0">
-                <a href="#" class="hover:text-slate-900 transition-colors">X</a>
-                <a href="https://www.instagram.com/nadhifhirba/" target="_blank"
-                    class="hover:text-slate-900 transition-colors">
+                <a href="#" class="inline-flex items-center min-h-[44px] min-w-[44px] hover:text-slate-900 transition-colors">X</a>
+                <a href="https://www.instagram.com/nadhifhirba/" target="_blank" rel="noopener"
+                    class="inline-flex items-center min-h-[44px] hover:text-slate-900 transition-colors">
                     Instagram
                 </a>
             </div>
@@ -133,16 +135,17 @@
 
     <!-- Header / Nav -->
     <nav
-        class="fixed top-0 left-0 w-full px-6 py-6 md:px-12 md:py-8 flex justify-between items-center z-40 mix-blend-multiply pointer-events-none">
-        <div class="text-xl md:text-2xl font-semibold tracking-tighter pointer-events-auto reveal-text">
-            radius.
-        </div>
-        <div class="flex items-center gap-4 reveal-text pointer-events-auto">
-            <button onclick="toggleDarkMode()" class="theme-toggle hover:scale-110 active:scale-95 transition-transform"
+        class="fixed top-0 left-0 w-full px-6 py-4 md:px-12 md:py-6 flex justify-between items-center z-40 mix-blend-multiply pointer-events-none">
+        <a href="#" class="brand text-xl md:text-2xl font-semibold tracking-tighter pointer-events-auto reveal-text" aria-label="radius, home">
+            <svg viewBox="0 0 32 32" class="brand-mark" aria-hidden="true" focusable="false"><path d="M25.61 18.76A10 10 0 1 1 25.61 13.24" fill="none" stroke="currentColor" stroke-width="3"/><path d="M16 16H30" stroke="#0EA5E9" stroke-width="3"/><circle cx="16" cy="16" r="2.2" fill="currentColor"/></svg>
+            <span>radius.</span>
+        </a>
+        <div class="flex items-center gap-2 reveal-text pointer-events-auto">
+            <button onclick="toggleDarkMode()" class="theme-toggle tap"
                 aria-label="Toggle dark mode">
                 <i data-lucide="moon" id="theme-icon-nav" class="w-5 h-5"></i>
             </button>
-            <button onclick="toggleMenu()" class="text-lg font-medium hover:opacity-60 transition-opacity">
+            <button onclick="toggleMenu()" class="tap px-3 text-lg font-medium hover:opacity-60 transition-opacity">
                 Menu
             </button>
         </div>
@@ -151,25 +154,20 @@
     <!-- Hero / Search Section -->
     <header
         class="relative w-full min-h-screen flex flex-col justify-center items-start pt-32 pb-20 px-6 md:px-12 max-w-[1800px] mx-auto z-10">
-        <!-- Animated Orb Background -->
-        <div
-            class="absolute top-0 right-0 w-[500px] h-[500px] orb-gradient opacity-60 translate-x-1/3 -translate-y-1/4 animate-pulse duration-[4s]">
-        </div>
-
         <!-- Main Title -->
         <div class="mb-24 md:mb-32 relative z-10">
             <h1 class="text-[13vw] leading-[0.85] tracking-tighter font-light text-slate-900 select-none">
                 <div class="reveal-text">Don't ask where.</div>
-                <div class="reveal-text text-slate-400">Ask how much.</div>
+                <div class="reveal-text text-slate-500">Ask how much.</div>
             </h1>
         </div>
 
         <!-- Search Logic (Mad Libs) -->
         <div class="w-full max-w-5xl relative z-20">
-            <div class="text-3xl md:text-5xl lg:text-6xl font-light leading-snug tracking-tight text-slate-900">
+            <div class="madlib text-3xl md:text-5xl lg:text-6xl font-light leading-snug tracking-tight">
                 <p class="reveal-text inline">I am flying from</p>
                 <div class="reveal-text inline-block relative">
-                    <select id="origin" class="mad-lib-select font-normal" aria-label="Origin city">
+                    <select id="origin" class="mad-lib-select" aria-label="Origin city">
                         <option value="Jakarta">Jakarta (CGK)</option>
                         <option value="Bali">Bali (DPS)</option>
                         <option value="Surabaya">Surabaya (SUB)</option>
@@ -180,7 +178,7 @@
                 </div>
                 <p class="reveal-text inline">with</p>
                 <div class="reveal-text inline-block relative">
-                    <select id="budget" class="mad-lib-select font-normal" aria-label="Budget amount">
+                    <select id="budget" class="mad-lib-select" aria-label="Budget amount">
                         <option value="1000000">Rp 1.000.000</option>
                         <option value="2000000" selected="">Rp 2.000.000</option>
                         <option value="3000000">Rp 3.000.000</option>
@@ -190,21 +188,21 @@
                 </div>
                 <p class="reveal-text inline">for a</p>
                 <div class="reveal-text inline-block relative">
-                    <select id="tripType" class="mad-lib-select font-normal" aria-label="Trip type">
-                        <option value="round" selected="">Round Trip</option>
-                        <option value="one">One Way</option>
+                    <select id="tripType" class="mad-lib-select" aria-label="Trip type">
+                        <option value="round" selected="">Round</option>
+                        <option value="one">One-way</option>
                     </select>
                 </div>
                 <p class="reveal-text inline">trip within</p>
                 <div class="reveal-text inline-block relative">
-                    <select id="geoScope" class="mad-lib-select font-normal" aria-label="Geographic scope">
+                    <select id="geoScope" class="mad-lib-select" aria-label="Geographic scope">
                         <option value="anywhere" selected="">the World</option>
                         <option value="domestic">Indonesia</option>
                     </select>
                 </div>
                 <p class="reveal-text inline">during</p>
                 <div class="reveal-text inline-block relative">
-                    <select id="datePref" class="mad-lib-select font-normal" aria-label="Travel date preference">
+                    <select id="datePref" class="mad-lib-select" aria-label="Travel date preference">
                         <option value="any" selected="">Any Weekend</option>
                         <option value="january">January</option>
                         <option value="february">February</option>
@@ -223,39 +221,40 @@
                 <p class="reveal-text inline">.</p>
             </div>
 
-            <div class="mt-12 reveal-text flex items-center gap-4">
+            <div class="mt-12 flex items-center gap-4">
                 <button id="search-btn" onclick="handleSearch()"
-                    class="group w-full bg-slate-900 border border-slate-900 text-white px-8 py-5 rounded-2xl font-medium hover:bg-white hover:text-slate-900 transition-all duration-300 flex items-center justify-center gap-3 active:scale-[0.98]"
+                    class="group w-full min-h-[64px] bg-slate-900 border border-slate-900 text-white px-8 py-5 rounded-2xl font-medium hover:bg-white hover:text-slate-900 transition-colors duration-300 flex items-center justify-center gap-3"
                     aria-label="Search flights">
                     <span>Explore Destinations</span>
                     <i data-lucide="arrow-right" class="w-5 h-5 group-hover:translate-x-1 transition-transform"></i>
                 </button>
                 <button onclick="togglePriceAlert()"
-                    class="p-5 rounded-full border border-slate-200 text-slate-400 hover:text-sky-500 hover:border-sky-500 transition-all active:scale-95 group"
+                    class="alert-btn p-5 rounded-full border border-slate-300 text-slate-600 hover:text-sky-700 hover:border-sky-700 transition-colors group"
                     aria-label="Set Price Alert">
-                    <i data-lucide="bell" class="w-6 h-6 group-hover:shake"></i>
+                    <i data-lucide="bell" class="w-6 h-6"></i>
                 </button>
             </div>
             <!-- Search History -->
             <div id="recent-searches-container" class="mt-8 hidden">
-                <p class="text-sm uppercase tracking-widest text-slate-400 font-semibold mb-4">Recent Journeys</p>
+                <p class="text-sm uppercase tracking-widest text-slate-600 font-semibold mb-4">Recent Journeys</p>
                 <div id="recent-searches-list" class="flex flex-wrap gap-2"></div>
             </div>
         </div>
     </header>
 
     <!-- Price Alert Modal -->
-    <div id="alert-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-8 max-w-sm w-full mx-4 shadow-2xl">
-            <h3 class="text-xl font-semibold tracking-tight mb-2">Aktifkan Price Alert</h3>
-            <p class="text-slate-500 text-sm mb-6">Kami kabarin kamu kalau ada deal sesuai budget kamu.</p>
-            <input id="alert-email" type="email" placeholder="email@kamu.com"
-                class="w-full border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-3 text-sm mb-4 bg-transparent focus:outline-none focus:ring-2 focus:ring-sky-500">
+    <div id="alert-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/70" role="dialog" aria-modal="true" aria-labelledby="alert-title">
+        <div class="alert-card bg-white rounded-2xl p-8 max-w-sm w-full mx-4">
+            <h3 id="alert-title" class="text-xl font-semibold tracking-tight mb-2">Aktifkan Price Alert</h3>
+            <p class="text-slate-600 text-sm mb-6">Kami kabarin kamu kalau ada deal sesuai budget kamu.</p>
+            <label for="alert-email" class="sr-only">Email</label>
+            <input id="alert-email" type="email" autocomplete="email" placeholder="email@kamu.com"
+                class="w-full min-h-[44px] border border-slate-300 rounded-xl px-4 py-3 text-base mb-4 bg-transparent focus:outline-none focus:ring-2 focus:ring-sky-600">
             <button id="alert-submit-btn" onclick="submitPriceAlert()"
-                class="w-full bg-slate-900 dark:bg-white dark:text-slate-900 text-white rounded-full py-3 text-sm font-medium hover:bg-sky-500 dark:hover:bg-sky-500 dark:hover:text-white transition-colors mb-3">
+                class="w-full min-h-[44px] bg-slate-900 text-white rounded-full py-3 text-sm font-medium hover:bg-sky-700 transition-colors mb-3">
                 Aktifkan Alert
             </button>
-            <button onclick="closeAlertModal()" class="w-full text-slate-400 text-sm hover:text-slate-600 transition-colors">Batal</button>
+            <button onclick="closeAlertModal()" class="w-full min-h-[44px] text-slate-600 text-sm hover:text-slate-900 transition-colors">Batal</button>
         </div>
     </div>
 
@@ -265,88 +264,82 @@
 
     <!-- Results Section -->
     <main id="results-section" class="px-6 md:px-12 pb-32 max-w-[1800px] mx-auto min-h-[50vh]">
-        <div class="flex justify-between items-end mb-12 border-b border-slate-200 pb-4">
-            <span id="result-count" class="text-lg md:text-xl text-slate-500 font-light reveal-text">
+        <div class="flex flex-wrap justify-between items-end gap-4 mb-4 border-b border-slate-300 pb-4">
+            <span id="result-count" class="text-lg md:text-xl text-slate-600 font-light" aria-live="polite">
                 Ready for takeoff?
             </span>
-            <div class="flex items-center gap-4">
-                <div class="flex bg-slate-100 rounded-lg p-1 gap-1" role="tablist" aria-label="Result View Mode">
+            <div class="flex flex-wrap items-center gap-4">
+                <div class="view-toggle flex bg-slate-100 rounded-lg p-1 gap-1" role="tablist" aria-label="Result View Mode">
                     <button id="view-list"
-                        class="px-3 py-1 text-sm font-medium rounded-md bg-white shadow-sm text-slate-900 transition-all"
+                        class="min-h-[44px] min-w-[64px] px-4 text-sm font-medium rounded-md bg-white text-slate-900 transition-colors"
                         onclick="switchView('list')" role="tab" aria-selected="true"
                         aria-controls="results-grid">List</button>
                     <button id="view-map"
-                        class="px-3 py-1 text-sm font-medium rounded-md text-slate-500 hover:text-slate-900 transition-all"
+                        class="min-h-[44px] min-w-[64px] px-4 text-sm font-medium rounded-md text-slate-600 hover:text-slate-900 transition-colors"
                         onclick="switchView('map')" role="tab" aria-selected="false"
                         aria-controls="map-container">Map</button>
                 </div>
-                <span class="bg-emerald-100 text-emerald-700 px-3 py-1 rounded-full hidden text-sm font-medium"
+                <span class="bg-emerald-100 text-emerald-800 num px-3 py-1 rounded-full hidden text-sm font-medium"
                     id="active-filter">
                     <span id="budget-display"></span>
                 </span>
             </div>
         </div>
 
+        <p id="status-note" role="status" class="status-note hidden"></p>
+
         <!-- Map Container (Hidden by default) -->
         <div id="map-container"
-            class="w-full h-[600px] rounded-2xl overflow-hidden shadow-sm border border-slate-200 hidden mb-12 relative z-10">
+            class="w-full h-[600px] rounded-lg overflow-hidden border border-slate-300 hidden mb-12 mt-6 relative z-10">
             <!-- Custom Legend -->
             <div
-                class="absolute bottom-6 right-6 bg-white/90 backdrop-blur-md p-4 rounded-xl shadow-sm border border-slate-200 z-[500] text-sm">
-                <div class="mb-3 text-slate-400 text-[10px] uppercase tracking-wider font-semibold">One-Way Cost</div>
+                class="absolute bottom-6 right-6 bg-white p-4 rounded-lg border border-slate-300 z-[500] text-sm">
+                <div class="mb-3 text-slate-600 text-[11px] uppercase tracking-wider font-semibold">One-Way Cost</div>
                 <div class="space-y-2">
                     <div class="flex items-center gap-3">
-                        <span class="w-3 h-3 rounded-full bg-[#10b981] shadow-sm"></span>
+                        <span class="w-3 h-3 rounded-full bg-[#10b981]"></span>
                         <span class="text-slate-700 font-medium">&lt; Rp 500k</span>
                     </div>
                     <div class="flex items-center gap-3">
-                        <span class="w-3 h-3 rounded-full bg-[#f59e0b] shadow-sm"></span>
+                        <span class="w-3 h-3 rounded-full bg-[#f59e0b]"></span>
                         <span class="text-slate-700 font-medium">&lt; Rp 1 Mio</span>
                     </div>
                     <div class="flex items-center gap-3">
-                        <span class="w-3 h-3 rounded-full bg-[#ef4444] shadow-sm"></span>
+                        <span class="w-3 h-3 rounded-full bg-[#ef4444]"></span>
                         <span class="text-slate-700 font-medium">&gt; Rp 1 Mio</span>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- Grid Container -->
-        <div id="results-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-12">
+        <!-- Departure board -->
+        <div id="results-grid" class="pass-list" role="list">
             <!-- Content injected via JS -->
             <!-- Initial State / Placeholder -->
-            <div class="col-span-full py-20 text-center text-slate-400 font-light text-xl">
-                Adjust your budget above to reveal destinations.
+            <div class="empty-state">
+                <svg viewBox="0 0 32 32" class="empty-mark" aria-hidden="true" focusable="false"><path d="M25.61 18.76A10 10 0 1 1 25.61 13.24" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16H30" stroke="#0EA5E9" stroke-width="2"/><circle cx="16" cy="16" r="1.8" fill="currentColor"/></svg>
+                <p class="empty-title">Adjust your budget above to reveal destinations.</p>
+                <p class="empty-sub">Pick your city and budget, then press Explore Destinations.</p>
             </div>
         </div>
     </main>
 
     <!-- Zero State Template (Hidden) -->
     <template id="zero-state-template">
-        <div class="col-span-full flex flex-col items-center justify-center py-20 text-center">
-            <div class="w-24 h-24 bg-slate-100 rounded-full flex items-center justify-center mb-6 text-slate-400">
-                <i data-lucide="cloud-off" class="w-10 h-10"></i>
-            </div>
-            <h3 class="text-3xl md:text-5xl font-light tracking-tight mb-4">
-                Wings are expensive.
-            </h3>
-            <p class="text-xl text-slate-500 mb-8 max-w-lg">
-                We couldn't find flights within this budget. But wheels are cheap—how
+        <div class="empty-state">
+            <svg viewBox="0 0 32 32" class="empty-mark" aria-hidden="true" focusable="false"><path d="M25.61 18.76A10 10 0 1 1 25.61 13.24" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16H30" stroke="#0EA5E9" stroke-width="2"/><circle cx="16" cy="16" r="1.8" fill="currentColor"/></svg>
+            <h3 class="empty-title empty-title-lg">Wings are expensive.</h3>
+            <p class="empty-sub">
+                We couldn't find flights within this budget. But wheels are cheap&mdash;how
                 about a train?
             </p>
-            <div
-                class="w-full max-w-md bg-white border border-slate-200 rounded-xl p-4 flex items-center gap-4 hover:shadow-lg transition-shadow cursor-pointer group">
-                <div class="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center text-orange-600">
-                    <i data-lucide="train-front" class="w-6 h-6"></i>
+            <div class="pass pass-alt" role="listitem">
+                <div class="pass-dest">
+                    <p class="pass-meta">Alternative</p>
+                    <h3 class="pass-city">Jakarta to Bandung</h3>
                 </div>
-                <div class="text-left flex-1">
-                    <div class="text-sm text-slate-500 font-medium">Alternative</div>
-                    <div class="text-lg font-semibold tracking-tight group-hover:text-orange-600 transition-colors">
-                        Jakarta to Bandung
-                    </div>
-                </div>
-                <div class="text-right">
-                    <div class="text-lg font-bold">Rp 150k</div>
+                <div class="pass-fare">
+                    <span class="pass-price num">Rp 150k</span>
                 </div>
             </div>
         </div>
@@ -364,22 +357,22 @@
             <div class="flex gap-16 md:gap-32 text-lg font-medium leading-loose text-slate-400">
                 <ul class="space-y-1">
                     <li>
-                        <a href="#" class="hover:text-white transition-colors">Home</a>
+                        <a href="#" class="inline-flex items-center min-h-[44px] hover:text-white transition-colors">Home</a>
                     </li>
                     <li>
-                        <a href="#" class="hover:text-white transition-colors">Flights</a>
+                        <a href="#" class="inline-flex items-center min-h-[44px] hover:text-white transition-colors">Flights</a>
                     </li>
                 </ul>
                 <ul class="space-y-1">
                     <li>
-                        <a href="https://www.instagram.com/nadhifhirba/" target="_blank"
-                            class="hover:text-white transition-colors">
+                        <a href="https://www.instagram.com/nadhifhirba/" target="_blank" rel="noopener"
+                            class="inline-flex items-center min-h-[44px] hover:text-white transition-colors">
                             Instagram ↗
                         </a>
                     </li>
                     <li>
-                        <a href="https://www.instagram.com/nadhifhirba/" target="_blank"
-                            class="hover:text-white transition-colors">
+                        <a href="https://www.instagram.com/nadhifhirba/" target="_blank" rel="noopener"
+                            class="inline-flex items-center min-h-[44px] hover:text-white transition-colors">
                             Twitter ↗
                         </a>
                     </li>
@@ -387,13 +380,13 @@
             </div>
         </div>
         <div
-            class="flex flex-col md:flex-row justify-between items-end text-sm text-slate-500 mb-6 max-w-[1800px] mx-auto">
+            class="flex flex-col md:flex-row justify-between items-end text-sm text-slate-400 mb-6 max-w-[1800px] mx-auto">
             <div class="mb-4 md:mb-0">
                 <p>Powered by Google Flights.</p>
             </div>
             <div class="flex gap-8">
                 <span>©2026 Radius Inc.</span>
-                <span class="opacity-40">by NHADesign</span>
+                <span>by NHADesign</span>
             </div>
         </div>
         <div class="w-full flex justify-center items-end opacity-20" aria-hidden="true">

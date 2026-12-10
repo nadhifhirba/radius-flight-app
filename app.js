@@ -124,7 +124,7 @@ const formatCurrency = (val) => {
 const showToast = (message, type = 'success') => {
     const container = document.getElementById('toast-container');
     const toast = document.createElement('div');
-    const color = type === 'success' ? 'bg-emerald-500' : 'bg-slate-800';
+    const color = type === 'success' ? 'bg-emerald-700' : 'bg-slate-800';
     toast.className = `${color} text-white px-6 py-3 rounded-full shadow-lg text-sm font-medium toast pointer-events-auto flex items-center gap-2`;
     // Toast messages are static in this app, but sanitizing is good practice
     const icon = type === 'success' ? '✓' : type === 'error' ? '✕' : '•';
@@ -177,7 +177,7 @@ async function submitPriceAlert() {
             body: JSON.stringify({ email, origin, maxPrice: budget })
         });
         if (res.ok) {
-            showToast('Price alert aktif! Cek email kamu ✈️', 'success');
+            showToast('Price alert aktif! Cek email kamu.', 'success');
             closeAlertModal();
         } else {
             showToast('Gagal menyimpan, coba lagi', 'error');
@@ -235,9 +235,9 @@ function renderRecentSearches() {
 
     container.classList.remove('hidden');
     list.innerHTML = history.map(h => `
-        <div class="search-chip" onclick="applyHistorySearch(${JSON.stringify(h.origin)}, ${JSON.stringify(String(h.budget))}, ${JSON.stringify(h.tripType)}, ${JSON.stringify(h.geoScope)}, ${JSON.stringify(h.datePref)})">
-            ${sanitize(h.origin)} \u2192 ${h.geoScope === 'domestic' ? 'Indonesia' : 'World'} (Rp ${parseInt(h.budget).toLocaleString()})
-        </div>
+        <button type="button" class="search-chip" onclick="applyHistorySearch(${JSON.stringify(h.origin)}, ${JSON.stringify(String(h.budget))}, ${JSON.stringify(h.tripType)}, ${JSON.stringify(h.geoScope)}, ${JSON.stringify(h.datePref)})">
+            ${sanitize(h.origin)} \u2192 ${h.geoScope === 'domestic' ? 'Indonesia' : 'World'} (Rp ${parseInt(h.budget).toLocaleString('id-ID')})
+        </button>
     `).join('');
 }
 
@@ -268,7 +268,7 @@ function triggerGoogleSignIn() {
     // Programmatically trigger the Google Sign-in
     // Note: Standard GSI doesn't allow direct JS trigger, so we show the hidden button or prompt one-tap
     google.accounts.id.prompt();
-    showToast("Redirecting to Google...", "info");
+    showToast("Opening Google sign-in...", "info");
 }
 
 function handleCredentialResponse(response) {
@@ -315,7 +315,7 @@ function showMapUnavailable() {
         }
     }
     map = null;
-    mapContainer.innerHTML = '<div class="flex h-full w-full items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-500">Map unavailable</div>';
+    mapContainer.innerHTML = '<div class="flex h-full w-full items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-600">Map unavailable</div>';
 }
 
 function switchView(view) {
@@ -327,23 +327,23 @@ function switchView(view) {
     currentView = view;
 
     if (view === 'list') {
-        listBtn.classList.remove('text-slate-500');
-        listBtn.classList.add('bg-white', 'shadow-sm', 'text-slate-900');
+        listBtn.classList.remove('text-slate-600');
+        listBtn.classList.add('bg-white', 'text-slate-900');
         listBtn.setAttribute('aria-selected', 'true');
 
-        mapBtn.classList.remove('bg-white', 'shadow-sm', 'text-slate-900');
-        mapBtn.classList.add('text-slate-500');
+        mapBtn.classList.remove('bg-white', 'text-slate-900');
+        mapBtn.classList.add('text-slate-600');
         mapBtn.setAttribute('aria-selected', 'false');
 
         grid.classList.remove('hidden');
         mapContainer.classList.add('hidden');
     } else {
-        mapBtn.classList.remove('text-slate-500');
-        mapBtn.classList.add('bg-white', 'shadow-sm', 'text-slate-900');
+        mapBtn.classList.remove('text-slate-600');
+        mapBtn.classList.add('bg-white', 'text-slate-900');
         mapBtn.setAttribute('aria-selected', 'true');
 
-        listBtn.classList.remove('bg-white', 'shadow-sm', 'text-slate-900');
-        listBtn.classList.add('text-slate-500');
+        listBtn.classList.remove('bg-white', 'text-slate-900');
+        listBtn.classList.add('text-slate-600');
         listBtn.setAttribute('aria-selected', 'false');
 
         grid.classList.add('hidden');
@@ -378,6 +378,26 @@ function initMap() {
 }
 
 // --- 3. Search Logic ---
+function setStatus(kind, message) {
+    const note = document.getElementById('status-note');
+    if (!note) return;
+    if (!kind) {
+        note.classList.add('hidden');
+        note.textContent = '';
+        return;
+    }
+    note.dataset.kind = kind;
+    note.classList.remove('hidden');
+    note.textContent = '';
+    if (kind === 'loading') {
+        const spin = document.createElement('span');
+        spin.className = 'status-spin';
+        spin.setAttribute('aria-hidden', 'true');
+        note.appendChild(spin);
+    }
+    note.appendChild(document.createTextNode(message));
+}
+
 async function handleSearch(skipGridAnimation = false) {
     const budget = parseInt(document.getElementById('budget').value);
     const tripType = document.getElementById('tripType').value;
@@ -408,6 +428,7 @@ async function handleSearch(skipGridAnimation = false) {
     renderResults(mockFiltered, tripType, originCode, budget, grid, countLabel, activeFilter, budgetDisplay, false);
 
     // --- FETCH LIVE DATA IN BACKGROUND ---
+    setStatus('loading', 'Checking live fares\u2026 showing sample destinations meanwhile.');
     let results = [];
     let isLive = false;
 
@@ -449,8 +470,10 @@ async function handleSearch(skipGridAnimation = false) {
             if (results.length > 0) {
                 isLive = true;
                 showToast("Connected to live flight data!", "success");
+                setStatus(null);
             } else {
                 showToast("No flights found within that budget. Showing sample destinations.", "info");
+                setStatus('error', 'No live flights within that budget. Showing sample destinations.');
                 results = MOCK_DATA;
             }
         } else {
@@ -459,6 +482,7 @@ async function handleSearch(skipGridAnimation = false) {
     } catch (err) {
         void err;
         showToast("Live data unavailable. Showing sample destinations.", "info");
+        setStatus('error', 'Live data unavailable. Showing sample destinations.');
         results = MOCK_DATA;
     }
 
@@ -505,7 +529,7 @@ function renderResults(filtered, tripType, originCode, budget, grid, countLabel,
                     ${safePopupImg ? `<img src="${safePopupImg}" width="200" height="96" class="w-full h-24 object-cover rounded-lg mb-2" loading="lazy" alt="${sanitize(f.city)}">` : ''}
                     <h4 class="font-bold text-slate-900">${sanitize(f.city)}</h4>
                     <p class="text-xs text-slate-500 mb-2">${sanitize(f.airport)}</p>
-                    <p class="text-sm font-semibold text-sky-600">${formatCurrency(cost)}</p>
+                    <p class="text-sm font-semibold text-sky-700">${formatCurrency(cost)}</p>
                 </div>
             `);
             markers.push(circle);
@@ -527,7 +551,7 @@ function renderResults(filtered, tripType, originCode, budget, grid, countLabel,
         return;
     }
 
-    countLabel.innerText = `Found ${filtered.length} destinations ${isLive ? '(Live)' : ''}`;
+    countLabel.innerText = `Found ${filtered.length} destinations${isLive ? ' (Live)' : ' (Sample)'}`;
 
     const costs = filtered.map(x => tripType === 'round' ? x.price_round : x.price_one).sort((a, b) => a - b);
     const medianCost = costs[Math.floor(costs.length / 2)] || 1;
@@ -538,18 +562,17 @@ function renderResults(filtered, tripType, originCode, budget, grid, countLabel,
         const ratio = cost / medianCost;
 
         let dealLabel = "Fair Price";
-        let dealClass = "text-slate-500";
-        let barColor = "bg-slate-300";
+        let dealClass = "deal-fair";
+        let barColor = "bg-slate-400";
         let barWidth = "60%";
 
-        if (ratio < 0.8) { dealLabel = "Great Value"; dealClass = "text-emerald-600"; barColor = "bg-emerald-500"; barWidth = "90%"; }
-        else if (ratio > 1.1) { dealLabel = "Standard"; dealClass = "text-orange-500"; barColor = "bg-orange-500"; barWidth = "30%"; }
+        if (ratio < 0.8) { dealLabel = "Great Value"; dealClass = "deal-great"; barColor = "bg-emerald-600"; barWidth = "90%"; }
+        else if (ratio > 1.1) { dealLabel = "Standard"; dealClass = "deal-high"; barColor = "bg-orange-600"; barWidth = "30%"; }
 
         // Prediction Logic (Mock)
         const prediction = ratio < 0.8 ? "Buy Now" : "Wait"; // same cut-off as Great Value, so badge and label agree
-        const predictionClass = prediction === "Buy Now" ? "prediction-buy" : "prediction-wait";
+        const predictionClass = prediction === "Buy Now" ? "signal-buy" : "signal-wait";
 
-        const dateStr = f.departureDate ? `on ${f.departureDate}` : '';
         const INDONESIAN_AIRPORTS = ['DPS','SUB','KNO','LBJ','LOP','JOG','BPN','PLM','MDC','UPG','YIA','CGK','HLP','BDJ','BDO','BEJ','BIK','BKS','BMU','BTH','BUW','DJB','DJJ','ENE','GLX','GTO','KAZ','KDI','KJT','KOE','KTG','LAH','LUW','MKQ','MKW','MLG','MOF','NAM','NBX','NRE','OTI','PDG','PGK','PKN','PKU','PKY','PLW','PNK','PSU','RTG','SMQ','SOC','SOQ','SQN','SRG','SWQ','SXK','TIM','TJQ','TMC','TRK','TTE','WBA','WGP','WMX','ZRI','AMQ'];
         const isIndonesian = INDONESIAN_AIRPORTS.includes(f.airport);
         const safeOrigin = /^[A-Z]{3}$/.test(originCode) ? originCode : 'CGK';
@@ -565,47 +588,49 @@ function renderResults(filtered, tripType, originCode, budget, grid, countLabel,
         const secondaryLink = isIndonesian ? null : kiwiLink;
         const secondaryLabel = 'Kiwi.com';
 
-        const card = document.createElement('div');
-        card.className = "group flight-card bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-500 opacity-0 translate-y-8 flex flex-col";
-        card.style.animation = `fadeUp 0.6s ease forwards ${index * 0.1}s`;
+        const card = document.createElement('article');
+        card.className = "pass flight-card";
+        card.setAttribute('role', 'listitem');
+        card.style.animationDelay = `${Math.min(index, 12) * 0.05}s`;
 
         const safeImg = typeof f.img === 'string' && (f.img.startsWith('https://') || /^images\/[\w-]+\.(jpg|png|webp)$/.test(f.img)) ? f.img : 'https://images.unsplash.com/photo-1436491865332-7a61a109cc05?q=80&w=800';
+        const stopsLabel = f.stops > 0 ? `${f.stops} stop` : 'Direct';
+        const fareNote = f.departureDate ? f.departureDate : (tripType === 'one' ? 'One Way' : 'Round Trip');
 
         card.innerHTML = `
-            <div class="relative h-48 overflow-hidden shrink-0 bg-slate-100">
+            <div class="pass-code num" title="${sanitize(f.airport)}">${sanitize(f.airport)}</div>
+            <div class="pass-dest">
                 <img src="${safeImg}"
-                     alt="${sanitize(f.city)}"
-                     width="800" height="192"
+                     alt=""
+                     width="56" height="56"
                      loading="lazy"
                      onerror="this.src='https://images.unsplash.com/photo-1436491865332-7a61a109cc05?q=80&w=800'; this.onerror=null;"
-                     class="card-image w-full h-full object-cover transition-transform duration-700">
-                <div class="absolute top-4 right-4">
-                     <span class="bg-emerald-100 text-emerald-700 text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wider">Direct</span>
-                </div>
-                <div class="prediction-badge ${predictionClass}">
-                    ${prediction}
+                     class="pass-thumb">
+                <div>
+                    <h3 class="pass-city">${sanitize(f.city)}</h3>
+                    <p class="pass-meta">${sanitize(f.country)}</p>
+                    <div class="pass-deal">
+                        <span class="pass-deal-label ${dealClass}">${dealLabel}</span>
+                        <div class="deal-meter-bar"><div class="deal-meter-fill ${barColor}" style="width: ${barWidth}"></div></div>
+                    </div>
                 </div>
             </div>
-            <div class="p-6 flex flex-col gap-4 flex-1">
-                <div>
-                    <h3 class="text-2xl font-normal tracking-tight text-slate-900">${sanitize(f.city)}</h3>
-                    <p class="text-slate-500 text-sm">${sanitize(f.country)} • ${sanitize(f.airport)}</p>
-                    <div class="flex items-center gap-2 mt-2">
-                         <span class="text-[10px] font-bold uppercase tracking-wider ${dealClass}">${dealLabel}</span>
-                         <div class="deal-meter-bar flex-1"><div class="deal-meter-fill ${barColor}" style="width: ${barWidth}"></div></div>
-                    </div>
-                </div>
-                <div class="mt-auto pt-4 border-t border-slate-100 flex items-center justify-between">
-                    <div>
-                        <span class="block text-xl font-semibold tracking-tight text-slate-900">${formatCurrency(cost)}</span>
-                        <span class="text-xs text-slate-400 font-medium">${sanitize(f.departureDate ? f.departureDate : (tripType === 'one' ? 'One Way' : 'Round Trip'))}</span>
-                    </div>
-                    <a href="${primaryLink}" target="_blank" rel="noopener" class="rounded-full bg-slate-900 px-6 py-2 text-sm font-medium text-white hover:bg-emerald-500 transition-colors affiliate-link" data-destination="${f.airport}" data-origin="${originCode}" data-provider="${primaryLabel.toLowerCase()}" data-price="${cost}">${primaryLabel}</a>
-                    ${secondaryLink ? '<a href="' + secondaryLink + '" target="_blank" rel="noopener" class="rounded-full border border-slate-300 px-4 py-2 text-xs font-medium text-slate-600 hover:border-emerald-500 hover:text-emerald-600 transition-colors affiliate-link" data-destination="' + f.airport + '" data-origin="' + originCode + '" data-provider="kiwi" data-price="' + cost + '">' + secondaryLabel + '</a>' : ''}
-                    <button class="share-btn p-2 rounded-full text-slate-400 hover:text-sky-500 hover:bg-sky-50 transition-colors" data-destination="${f.airport}" data-origin="${originCode}" data-price="${cost}" data-city="${sanitize(f.city)}" aria-label="Share this deal" title="Share">
-                        <i data-lucide="share-2" class="w-4 h-4"></i>
-                    </button>
-                </div>
+            <dl class="pass-info num">
+                <div><dt>Route</dt><dd>${sanitize(safeOrigin)} &rarr; ${sanitize(f.airport)}</dd></div>
+                <div><dt>Flight</dt><dd>${stopsLabel}</dd></div>
+                <div><dt>Airline</dt><dd>${sanitize(f.airline || '')}</dd></div>
+                <div><dt>Signal</dt><dd><span class="pass-signal ${predictionClass}">${prediction}</span></dd></div>
+            </dl>
+            <div class="pass-fare">
+                <span class="pass-price num">${formatCurrency(cost)}</span>
+                <span class="pass-fare-note num">${sanitize(fareNote)}</span>
+            </div>
+            <div class="pass-actions">
+                <a href="${primaryLink}" target="_blank" rel="noopener" class="pass-btn pass-btn-primary affiliate-link" data-destination="${f.airport}" data-origin="${originCode}" data-provider="${primaryLabel.toLowerCase()}" data-price="${cost}">${primaryLabel}</a>
+                ${secondaryLink ? '<a href="' + secondaryLink + '" target="_blank" rel="noopener" class="pass-btn pass-btn-ghost affiliate-link" data-destination="' + f.airport + '" data-origin="' + originCode + '" data-provider="kiwi" data-price="' + cost + '">' + secondaryLabel + '</a>' : ''}
+                <button class="share-btn" data-destination="${f.airport}" data-origin="${originCode}" data-price="${cost}" data-city="${sanitize(f.city)}" aria-label="Share this deal" title="Share">
+                    <i data-lucide="share-2" class="w-4 h-4"></i>
+                </button>
             </div>
         `;
         grid.appendChild(card);
@@ -704,7 +729,7 @@ document.addEventListener('click', (e) => {
         const origin = shareBtn.dataset.origin;
         const price = shareBtn.dataset.price;
         const city = shareBtn.dataset.city;
-        const text = `✈️ ${city} (${dest}) from ${origin} — Rp ${parseInt(price).toLocaleString('id-ID')}\n\nCari penerbangan murah berdasarkan budget di Radius →`;
+        const text = `${city} (${dest}) from ${origin} — Rp ${parseInt(price).toLocaleString('id-ID')}\n\nCari penerbangan murah berdasarkan budget di Radius →`;
         const url = `https://radiusfly.vercel.app/?origin=${origin}&budget=${price}`;
         
         if (navigator.share) {
@@ -712,7 +737,7 @@ document.addEventListener('click', (e) => {
         } else {
             // Fallback: copy to clipboard
             navigator.clipboard.writeText(`${text} ${url}`).then(() => {
-                showToast('Link copied! Share it anywhere ✈️');
+                showToast('Link copied! Share it anywhere.');
             }).catch(() => {});
         }
         
