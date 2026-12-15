@@ -136,7 +136,26 @@ body.dark #fullscreen-menu { background-color: var(--color-slate-950); color: va
 .reveal-active.word-inner { transform: translateY(0); }
 
 /* Mad Libs */
-.madlib { line-height: 1.5; }
+.hero {
+    padding-top: clamp(4.5rem, 11vh, 8rem);
+    padding-bottom: clamp(1.5rem, 5vh, 5rem);
+}
+
+.hero-title { margin-bottom: clamp(1rem, 4vh, 4rem); }
+
+.hero-h1 {
+    font-size: clamp(2.5rem, min(11vw, 13vh), 9rem);
+    line-height: 0.9;
+}
+
+.madlib {
+    font-size: clamp(1.5rem, min(5.4vw, 5.2vh), 3.75rem);
+    line-height: 1.4;
+}
+
+.hero-actions { margin-top: clamp(1rem, 3vh, 3rem); }
+
+.hero-actions #search-btn { min-height: 56px; padding-top: 0.9rem; padding-bottom: 0.9rem; }
 
 .mad-lib-select {
     appearance: none;
