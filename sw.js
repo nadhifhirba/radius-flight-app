@@ -1,7 +1,12 @@
-const CACHE_NAME = 'radius-v6';
+const CACHE_NAME = 'radius-v7';
 const ASSETS_TO_PRECACHE = [
     '/',
     '/index.html',
+    '/favicon.svg',
+    '/logo.svg',
+    '/fonts/newsreader-latin-opsz.woff2',
+    '/fonts/newsreader-latin-opsz-italic.woff2',
+    '/fonts/ibm-plex-mono-latin-500.woff2',
     '/icons/icon-192.png',
     '/icons/icon-512.png'
 ];

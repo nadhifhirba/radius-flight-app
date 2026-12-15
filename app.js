@@ -247,6 +247,7 @@ function applyHistorySearch(origin, budget, tripType, geoScope, datePref) {
     document.getElementById('tripType').value = tripType;
     document.getElementById('geoScope').value = geoScope;
     document.getElementById('datePref').value = datePref;
+    fitAllMadLibs();
     handleSearch();
 }
 
@@ -378,6 +379,7 @@ function initMap() {
 }
 
 // --- 3. Search Logic ---
+const LIVE_TIMEOUT_MS = 30000;
 function setStatus(kind, message) {
     const note = document.getElementById('status-note');
     if (!note) return;
@@ -421,20 +423,22 @@ async function handleSearch(skipGridAnimation = false) {
     // --- RENDER MOCK DATA INSTANTLY (perceived speed) ---
     const mockFiltered = MOCK_DATA.filter(f => {
         const cost = tripType === 'round' ? f.price_round : f.price_one;
-        const matchesBudget = cost <= budget * 1.1;
+        const matchesBudget = cost <= budget;
         const matchesGeo = geoScope === 'domestic' ? f.country === 'Indonesia' : true;
         return matchesBudget && matchesGeo;
     });
     renderResults(mockFiltered, tripType, originCode, budget, grid, countLabel, activeFilter, budgetDisplay, false);
 
     // --- FETCH LIVE DATA IN BACKGROUND ---
-    setStatus('loading', 'Checking live fares\u2026 showing sample destinations meanwhile.');
+    setStatus('loading', 'Checking live fares\u2026 showing sample fares meanwhile.');
     let results = [];
     let isLive = false;
+    const controller = new AbortController();
+    const liveTimer = setTimeout(() => controller.abort(), LIVE_TIMEOUT_MS);
 
     try {
 
-        const response = await fetch(`/api/search?origin=${originCode}&maxPrice=${budget}&datePref=${document.getElementById('datePref').value}`);
+        const response = await fetch(`/api/search?origin=${originCode}&maxPrice=${budget}&datePref=${document.getElementById('datePref').value}`, { signal: controller.signal });
         if (response.ok) {
             const apiData = await response.json();
 
@@ -469,28 +473,25 @@ async function handleSearch(skipGridAnimation = false) {
             });
             if (results.length > 0) {
                 isLive = true;
-                showToast("Connected to live flight data!", "success");
                 setStatus(null);
             } else {
-                showToast("No flights found within that budget. Showing sample destinations.", "info");
-                setStatus('error', 'No live flights within that budget. Showing sample destinations.');
-                results = MOCK_DATA;
+                setStatus('sample', 'Sample fares. No live fare fits this budget right now.');
             }
         } else {
             throw new Error("Server not reachable");
         }
     } catch (err) {
         void err;
-        showToast("Live data unavailable. Showing sample destinations.", "info");
-        setStatus('error', 'Live data unavailable. Showing sample destinations.');
-        results = MOCK_DATA;
+        setStatus('sample', 'Sample fares, live check failed.');
+    } finally {
+        clearTimeout(liveTimer);
     }
 
     // Re-render with live data if we got it from the API
     if (isLive && results.length > 0) {
         const filtered = results.filter(f => {
             const cost = tripType === 'round' ? f.price_round : f.price_one;
-            const matchesBudget = cost <= budget * 1.1;
+            const matchesBudget = cost <= budget;
             const matchesGeo = geoScope === 'domestic' ? f.country === 'Indonesia' : true;
             return matchesBudget && matchesGeo;
         });
@@ -638,7 +639,29 @@ function renderResults(filtered, tripType, originCode, budget, grid, countLabel,
     if (typeof lucide !== 'undefined') lucide.createIcons();
 }
 
+function fitMadLib(sel) {
+    const cs = getComputedStyle(sel);
+    const probe = document.createElement('span');
+    probe.style.cssText = `position:absolute;visibility:hidden;white-space:pre;font:${cs.font};letter-spacing:${cs.letterSpacing}`;
+    probe.textContent = sel.options[sel.selectedIndex]?.text || '';
+    document.body.appendChild(probe);
+    const pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+    sel.style.width = `${Math.ceil(probe.getBoundingClientRect().width + pad + 6)}px`;
+    probe.remove();
+}
+
+function fitAllMadLibs() {
+    document.querySelectorAll('.mad-lib-select').forEach(fitMadLib);
+}
+
+document.addEventListener('change', (e) => {
+    if (e.target.classList && e.target.classList.contains('mad-lib-select')) fitMadLib(e.target);
+});
+window.addEventListener('resize', fitAllMadLibs);
+
 document.addEventListener("DOMContentLoaded", function () {
+    fitAllMadLibs();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAllMadLibs);
     if (typeof lucide !== 'undefined') lucide.createIcons();
     renderRecentSearches();
 

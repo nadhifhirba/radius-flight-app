@@ -67,9 +67,8 @@
 
 
     <link rel="stylesheet" href="tailwind.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="preload" href="fonts/newsreader-latin-opsz.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/newsreader-latin-opsz-italic.woff2" as="font" type="font/woff2" crossorigin>
     <script src="https://accounts.google.com/gsi/client" async defer></script>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
         integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
@@ -85,7 +84,7 @@
         <div
             class="relative z-10 w-full px-6 py-6 md:px-12 md:py-8 flex justify-between items-center text-lg font-medium tracking-tight">
             <div class="brand tracking-tighter font-semibold">
-                <svg viewBox="0 0 32 32" class="brand-mark" aria-hidden="true" focusable="false"><path d="M25.61 18.76A10 10 0 1 1 25.61 13.24" fill="none" stroke="currentColor" stroke-width="3"/><path d="M16 16H30" stroke="#0EA5E9" stroke-width="3"/><circle cx="16" cy="16" r="2.2" fill="currentColor"/></svg>
+                <svg viewBox="0 0 32 32" class="brand-mark" aria-hidden="true" focusable="false"><circle cx="12.5" cy="19.5" r="3.6" fill="#0EA5E9"/><path d="M5.6 7.6A14.5 14.5 0 0 1 24.4 26.4" fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round"/></svg>
                 <span>radius.</span>
             </div>
             <button onclick="toggleMenu()" class="tap cursor-pointer hover:text-sky-700 transition-colors">
@@ -93,24 +92,24 @@
             </button>
         </div>
         <div class="relative z-10 flex-1 flex flex-col justify-center items-center gap-2 md:gap-6">
-            <a href="#" class="group relative overflow-hidden">
+            <a href="#top" onclick="toggleMenu()" class="group relative overflow-hidden">
                 <span
                     class="block text-5xl md:text-7xl lg:text-8xl tracking-tighter font-light hover:text-sky-700 transition-colors duration-300">
                     Search
                 </span>
             </a>
-            <a href="#" class="group relative overflow-hidden">
+            <a href="#results-section" onclick="toggleMenu()" class="group relative overflow-hidden">
                 <span
                     class="block text-5xl md:text-7xl lg:text-8xl tracking-tighter font-light hover:text-sky-700 transition-colors duration-300">
-                    About
+                    Results
                 </span>
             </a>
-            <a href="#" onclick="triggerGoogleSignIn()" id="account-link" class="group relative overflow-hidden">
+            <button type="button" onclick="triggerGoogleSignIn()" id="account-link" class="group relative overflow-hidden">
                 <span
                     class="block text-5xl md:text-7xl lg:text-8xl tracking-tighter font-light hover:text-sky-700 transition-colors duration-300">
                     Account
                 </span>
-            </a>
+            </button>
             <div id="user-profile" class="hidden flex flex-col items-center">
                 <img id="user-avatar" src="" alt="Avatar" class="w-20 h-20 rounded-full mb-4 ring-2 ring-sky-500 p-1">
                 <span id="user-name" class="text-3xl font-light tracking-tighter"></span>
@@ -121,7 +120,6 @@
         <div
             class="relative z-10 w-full px-6 py-6 md:px-12 md:pb-12 flex flex-col md:flex-row justify-between items-end text-sm md:text-base text-slate-600">
             <div class="flex gap-4 md:gap-8 mb-4 md:mb-0">
-                <a href="#" class="inline-flex items-center min-h-[44px] min-w-[44px] hover:text-slate-900 transition-colors">X</a>
                 <a href="https://www.instagram.com/nadhifhirba/" target="_blank" rel="noopener"
                     class="inline-flex items-center min-h-[44px] hover:text-slate-900 transition-colors">
                     Instagram
@@ -136,8 +134,8 @@
     <!-- Header / Nav -->
     <nav
         class="fixed top-0 left-0 w-full px-6 py-4 md:px-12 md:py-6 flex justify-between items-center z-40 mix-blend-multiply pointer-events-none">
-        <a href="#" class="brand text-xl md:text-2xl font-semibold tracking-tighter pointer-events-auto reveal-text" aria-label="radius, home">
-            <svg viewBox="0 0 32 32" class="brand-mark" aria-hidden="true" focusable="false"><path d="M25.61 18.76A10 10 0 1 1 25.61 13.24" fill="none" stroke="currentColor" stroke-width="3"/><path d="M16 16H30" stroke="#0EA5E9" stroke-width="3"/><circle cx="16" cy="16" r="2.2" fill="currentColor"/></svg>
+        <a href="#top" class="brand text-xl md:text-2xl font-semibold tracking-tighter pointer-events-auto reveal-text" aria-label="radius, home">
+            <svg viewBox="0 0 32 32" class="brand-mark" aria-hidden="true" focusable="false"><circle cx="12.5" cy="19.5" r="3.6" fill="#0EA5E9"/><path d="M5.6 7.6A14.5 14.5 0 0 1 24.4 26.4" fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round"/></svg>
             <span>radius.</span>
         </a>
         <div class="flex items-center gap-2 reveal-text pointer-events-auto">
@@ -152,13 +150,13 @@
     </nav>
 
     <!-- Hero / Search Section -->
-    <header
+    <header id="top"
         class="hero relative w-full min-h-screen flex flex-col justify-center items-start px-6 md:px-12 max-w-[1800px] mx-auto z-10">
         <!-- Main Title -->
         <div class="hero-title relative z-10">
             <h1 class="hero-h1 tracking-tighter font-light text-slate-900 select-none">
                 <div class="reveal-text">Don't ask where.</div>
-                <div class="reveal-text text-slate-500">Ask how much.</div>
+                <div class="reveal-text hero-ask text-slate-500">Ask how much.</div>
             </h1>
         </div>
 
@@ -178,7 +176,7 @@
                 </div>
                 <p class="inline">with</p>
                 <div class="inline-block relative">
-                    <select id="budget" class="mad-lib-select" aria-label="Budget amount">
+                    <select id="budget" class="mad-lib-select mad-lib-price" aria-label="Budget amount">
                         <option value="1000000">Rp 1.000.000</option>
                         <option value="2000000" selected="">Rp 2.000.000</option>
                         <option value="3000000">Rp 3.000.000</option>
@@ -317,7 +315,7 @@
             <!-- Content injected via JS -->
             <!-- Initial State / Placeholder -->
             <div class="empty-state">
-                <svg viewBox="0 0 32 32" class="empty-mark" aria-hidden="true" focusable="false"><path d="M25.61 18.76A10 10 0 1 1 25.61 13.24" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16H30" stroke="#0EA5E9" stroke-width="2"/><circle cx="16" cy="16" r="1.8" fill="currentColor"/></svg>
+                <svg viewBox="0 0 32 32" class="empty-mark" aria-hidden="true" focusable="false"><circle cx="12.5" cy="19.5" r="3.6" fill="#0EA5E9"/><path d="M5.6 7.6A14.5 14.5 0 0 1 24.4 26.4" fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round"/></svg>
                 <p class="empty-title">Adjust your budget above to reveal destinations.</p>
                 <p class="empty-sub">Pick your city and budget, then press Explore Destinations.</p>
             </div>
@@ -327,7 +325,7 @@
     <!-- Zero State Template (Hidden) -->
     <template id="zero-state-template">
         <div class="empty-state">
-            <svg viewBox="0 0 32 32" class="empty-mark" aria-hidden="true" focusable="false"><path d="M25.61 18.76A10 10 0 1 1 25.61 13.24" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16H30" stroke="#0EA5E9" stroke-width="2"/><circle cx="16" cy="16" r="1.8" fill="currentColor"/></svg>
+            <svg viewBox="0 0 32 32" class="empty-mark" aria-hidden="true" focusable="false"><circle cx="12.5" cy="19.5" r="3.6" fill="#0EA5E9"/><path d="M5.6 7.6A14.5 14.5 0 0 1 24.4 26.4" fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round"/></svg>
             <h3 class="empty-title empty-title-lg">Wings are expensive.</h3>
             <p class="empty-sub">
                 We couldn't find flights within this budget. But wheels are cheap&mdash;how
@@ -357,10 +355,10 @@
             <div class="flex gap-16 md:gap-32 text-lg font-medium leading-loose text-slate-400">
                 <ul class="space-y-1">
                     <li>
-                        <a href="#" class="inline-flex items-center min-h-[44px] hover:text-white transition-colors">Home</a>
+                        <a href="#top" class="inline-flex items-center min-h-[44px] hover:text-white transition-colors">Search</a>
                     </li>
                     <li>
-                        <a href="#" class="inline-flex items-center min-h-[44px] hover:text-white transition-colors">Flights</a>
+                        <a href="#results-section" class="inline-flex items-center min-h-[44px] hover:text-white transition-colors">Results</a>
                     </li>
                 </ul>
                 <ul class="space-y-1">
@@ -368,12 +366,6 @@
                         <a href="https://www.instagram.com/nadhifhirba/" target="_blank" rel="noopener"
                             class="inline-flex items-center min-h-[44px] hover:text-white transition-colors">
                             Instagram ↗
-                        </a>
-                    </li>
-                    <li>
-                        <a href="https://www.instagram.com/nadhifhirba/" target="_blank" rel="noopener"
-                            class="inline-flex items-center min-h-[44px] hover:text-white transition-colors">
-                            Twitter ↗
                         </a>
                     </li>
                 </ul>
