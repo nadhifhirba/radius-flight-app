@@ -39,6 +39,8 @@ function buildKiwiLink(origin, dest, date) {
 }
 
 // --- 1. Data & Config ---
+const NO_PHOTO = "images/no-photo.svg";
+
 const MOCK_DATA = [
     { id: 101, city: "Bali", airport: "DPS", country: "Indonesia", img: "images/bali.jpg", price_one: 850000, price_round: 1600000, airline: "Super Air Jet", stops: 0, coords: [-8.748, 115.167], cheapestMonth: "March", cheapestPrice: 1400000, hotelPrice: 500000, historicalAvg: 1800000 },
     { id: 102, city: "Yogyakarta", airport: "YIA", country: "Indonesia", img: "https://images.unsplash.com/photo-1584810359583-96fc3448beaa?q=80&w=800&auto=format&fit=crop", price_one: 550000, price_round: 1000000, airline: "Lion Air", stops: 0, coords: [-7.975, 110.429], cheapestMonth: "February", cheapestPrice: 900000, hotelPrice: 300000, historicalAvg: 1200000 },
@@ -48,8 +50,8 @@ const MOCK_DATA = [
     { id: 106, city: "Labuan Bajo", airport: "LBJ", country: "Indonesia", img: "https://images.unsplash.com/photo-1518548419970-58e3b4079ab2?q=80&w=800&auto=format&fit=crop", price_one: 1900000, price_round: 3500000, airline: "Batik Air", stops: 0, coords: [-8.485, 119.883], cheapestMonth: "November", cheapestPrice: 2800000, hotelPrice: 1000000, historicalAvg: 4000000 },
     { id: 107, city: "Tokyo", airport: "NRT", country: "Japan", img: "images/tokyo.jpg", price_one: 4500000, price_round: 8500000, airline: "Scoot", stops: 1, coords: [35.772, 140.393], cheapestMonth: "June", cheapestPrice: 7500000, hotelPrice: 1500000, historicalAvg: 9000000 },
     { id: 108, city: "Lombok", airport: "LOP", country: "Indonesia", img: "https://images.unsplash.com/photo-1573790387438-4da905039392?q=80&w=800&auto=format&fit=crop", price_one: 900000, price_round: 1750000, airline: "Super Air Jet", stops: 0, coords: [-8.762, 116.273], cheapestMonth: "February", cheapestPrice: 1500000, hotelPrice: 600000, historicalAvg: 2000000 },
-    { id: 109, city: "Johor Bahru", airport: "JHB", country: "Malaysia", img: "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?q=80&w=800", price_one: 500000, price_round: 950000, airline: "AirAsia", stops: 0, coords: [1.636, 103.666], isHiddenGem: true, relatedTo: "Singapore", cheapestMonth: "March", cheapestPrice: 800000, hotelPrice: 350000, historicalAvg: 1100000 },
-    { id: 110, city: "Banyuwangi", airport: "BWX", country: "Indonesia", img: "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?q=80&w=800", price_one: 650000, price_round: 1200000, airline: "Citilink", stops: 0, coords: [-8.307, 114.3], isHiddenGem: true, relatedTo: "Bali", cheapestMonth: "April", cheapestPrice: 1000000, hotelPrice: 250000, historicalAvg: 1400000 }
+    { id: 109, city: "Johor Bahru", airport: "JHB", country: "Malaysia", img: NO_PHOTO, price_one: 500000, price_round: 950000, airline: "AirAsia", stops: 0, coords: [1.636, 103.666], isHiddenGem: true, relatedTo: "Singapore", cheapestMonth: "March", cheapestPrice: 800000, hotelPrice: 350000, historicalAvg: 1100000 },
+    { id: 110, city: "Banyuwangi", airport: "BWX", country: "Indonesia", img: NO_PHOTO, price_one: 650000, price_round: 1200000, airline: "Citilink", stops: 0, coords: [-8.307, 114.3], isHiddenGem: true, relatedTo: "Bali", cheapestMonth: "April", cheapestPrice: 1000000, hotelPrice: 250000, historicalAvg: 1400000 }
 ];
 
 // Database for mapping real API results to images/cities
@@ -59,9 +61,9 @@ const AIRPORT_DB = {
     "JOG": { city: "Yogyakarta", country: "Indonesia", img: "https://images.unsplash.com/photo-1584810359583-96fc3448beaa?q=80&w=800", coords: [-7.788, 110.432] },
     "SUB": { city: "Surabaya", country: "Indonesia", img: "https://images.unsplash.com/photo-1555899434-94d1368aa7af?q=80&w=800", coords: [-7.380, 112.787] },
     "KNO": { city: "Medan", country: "Indonesia", img: "https://images.unsplash.com/photo-1605640840605-14ac1855827b?q=80&w=800", coords: [3.644, 98.885] },
-    "PLM": { city: "Palembang", country: "Indonesia", img: "https://images.unsplash.com/photo-1596422846543-75c6fc197f07?q=80&w=800", coords: [-2.898, 104.700] },
-    "BPN": { city: "Balikpapan", country: "Indonesia", img: "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?q=80&w=800", coords: [1.268, 116.894] },
-    "MDC": { city: "Manado", country: "Indonesia", img: "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?q=80&w=800", coords: [1.549, 124.926] },
+    "PLM": { city: "Palembang", country: "Indonesia", img: NO_PHOTO, coords: [-2.898, 104.700] },
+    "BPN": { city: "Balikpapan", country: "Indonesia", img: NO_PHOTO, coords: [1.268, 116.894] },
+    "MDC": { city: "Manado", country: "Indonesia", img: NO_PHOTO, coords: [1.549, 124.926] },
     "UPG": { city: "Makassar", country: "Indonesia", img: "https://images.unsplash.com/photo-1597211684565-dca64d72bdfe?q=80&w=800", coords: [-5.061, 119.554] },
     "LBJ": { city: "Labuan Bajo", country: "Indonesia", img: "https://images.unsplash.com/photo-1518548419970-58e3b4079ab2?q=80&w=800", coords: [-8.485, 119.883] },
     "LOP": { city: "Lombok", country: "Indonesia", img: "https://images.unsplash.com/photo-1573790387438-4da905039392?q=80&w=800", coords: [-8.762, 116.273] },
@@ -77,27 +79,111 @@ const AIRPORT_DB = {
     "MNL": { city: "Manila", country: "Philippines", img: "https://images.unsplash.com/photo-1518518873111-6ca469aa4560?q=80&w=800", coords: [14.508, 121.019] },
     "SYD": { city: "Sydney", country: "Australia", img: "https://images.unsplash.com/photo-1506973035872-a4ec16b8e8d9?q=80&w=800", coords: [-33.939, 151.175] },
     "MEL": { city: "Melbourne", country: "Australia", img: "https://images.unsplash.com/photo-1514395462725-fb4566210144?q=80&w=800", coords: [-37.669, 144.841] },
-    "DXB": { city: "Dubai", country: "UAE", img: "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?q=80&w=800", coords: [25.253, 55.365] },
+    "DXB": { city: "Dubai", country: "UAE", img: NO_PHOTO, coords: [25.253, 55.365] },
     "LHR": { city: "London", country: "UK", img: "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?q=80&w=800", coords: [51.470, -0.454] },
-    "JFK": { city: "New York", country: "USA", img: "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?q=80&w=800", coords: [40.641, -73.778] },
+    "JFK": { city: "New York", country: "USA", img: NO_PHOTO, coords: [40.641, -73.778] },
     "CDG": { city: "Paris", country: "France", img: "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?q=80&w=800", coords: [49.009, 2.556] },
     "AMS": { city: "Amsterdam", country: "Netherlands", img: "https://images.unsplash.com/photo-1534351590666-13e3e96b5017?q=80&w=800", coords: [52.310, 4.768] },
-    "JHB": { city: "Johor Bahru", country: "Malaysia", img: "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?q=80&w=800", coords: [1.636, 103.666] },
-    "TJQ": { city: "Belitung", country: "Indonesia", img: "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?q=80&w=800", coords: [-2.745, 107.755] },
-    "DJB": { city: "Jambi", country: "Indonesia", img: "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?q=80&w=800", coords: [-1.638, 103.644] },
-    "PNK": { city: "Pontianak", country: "Indonesia", img: "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?q=80&w=800", coords: [-0.151, 109.404] },
-    "BKS": { city: "Bengkulu", country: "Indonesia", img: "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?q=80&w=800", coords: [-3.864, 102.339] },
-    "SOC": { city: "Solo", country: "Indonesia", img: "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?q=80&w=800", coords: [-7.516, 110.757] },
-    "PDG": { city: "Padang", country: "Indonesia", img: "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?q=80&w=800", coords: [-0.787, 100.281] },
-    "BTH": { city: "Batam", country: "Indonesia", img: "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?q=80&w=800", coords: [1.121, 104.119] },
-    "PKU": { city: "Pekanbaru", country: "Indonesia", img: "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?q=80&w=800", coords: [0.461, 101.445] },
-    "BDJ": { city: "Banjarmasin", country: "Indonesia", img: "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?q=80&w=800", coords: [-3.442, 114.763] },
-    "SRG": { city: "Semarang", country: "Indonesia", img: "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?q=80&w=800", coords: [-6.973, 110.375] },
-    "MLG": { city: "Malang", country: "Indonesia", img: "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?q=80&w=800", coords: [-7.926, 112.715] },
-    "KOE": { city: "Kupang", country: "Indonesia", img: "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?q=80&w=800", coords: [-10.171, 123.671] },
-    "BDO": { city: "Bandung", country: "Indonesia", img: "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?q=80&w=800", coords: [-6.901, 107.576] },
-    "CGK": { city: "Jakarta", country: "Indonesia", img: "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?q=80&w=800", coords: [-6.126, 106.656] },
-    "BWX": { city: "Banyuwangi", country: "Indonesia", img: "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?q=80&w=800", coords: [-8.307, 114.3] }
+    "JHB": { city: "Johor Bahru", country: "Malaysia", img: NO_PHOTO, coords: [1.636, 103.666] },
+    "TJQ": { city: "Belitung", country: "Indonesia", img: NO_PHOTO, coords: [-2.745, 107.755] },
+    "DJB": { city: "Jambi", country: "Indonesia", img: NO_PHOTO, coords: [-1.638, 103.644] },
+    "PNK": { city: "Pontianak", country: "Indonesia", img: NO_PHOTO, coords: [-0.151, 109.404] },
+    "BKS": { city: "Bengkulu", country: "Indonesia", img: NO_PHOTO, coords: [-3.864, 102.339] },
+    "SOC": { city: "Solo", country: "Indonesia", img: NO_PHOTO, coords: [-7.516, 110.757] },
+    "PDG": { city: "Padang", country: "Indonesia", img: NO_PHOTO, coords: [-0.787, 100.281] },
+    "BTH": { city: "Batam", country: "Indonesia", img: NO_PHOTO, coords: [1.121, 104.119] },
+    "PKU": { city: "Pekanbaru", country: "Indonesia", img: NO_PHOTO, coords: [0.461, 101.445] },
+    "BDJ": { city: "Banjarmasin", country: "Indonesia", img: NO_PHOTO, coords: [-3.442, 114.763] },
+    "SRG": { city: "Semarang", country: "Indonesia", img: NO_PHOTO, coords: [-6.973, 110.375] },
+    "MLG": { city: "Malang", country: "Indonesia", img: NO_PHOTO, coords: [-7.926, 112.715] },
+    "KOE": { city: "Kupang", country: "Indonesia", img: NO_PHOTO, coords: [-10.171, 123.671] },
+    "BDO": { city: "Bandung", country: "Indonesia", img: NO_PHOTO, coords: [-6.901, 107.576] },
+    "CGK": { city: "Jakarta", country: "Indonesia", img: NO_PHOTO, coords: [-6.126, 106.656] },
+    "BWX": { city: "Banyuwangi", country: "Indonesia", img: NO_PHOTO, coords: [-8.307, 114.3] },
+    "HLP": { city: "Jakarta (Halim)", country: "Indonesia", img: NO_PHOTO, coords: [-6.266, 106.891] },
+    "AMQ": { city: "Ambon", country: "Indonesia", img: NO_PHOTO, coords: [-3.71, 128.089] },
+    "BEJ": { city: "Berau", country: "Indonesia", img: NO_PHOTO, coords: [2.155, 117.432] },
+    "BIK": { city: "Biak", country: "Indonesia", img: NO_PHOTO, coords: [-1.19, 136.108] },
+    "BMU": { city: "Bima", country: "Indonesia", img: NO_PHOTO, coords: [-8.54, 118.687] },
+    "BUW": { city: "Baubau", country: "Indonesia", img: NO_PHOTO, coords: [-5.486, 122.569] },
+    "DJJ": { city: "Jayapura", country: "Indonesia", img: NO_PHOTO, coords: [-2.577, 140.516] },
+    "ENE": { city: "Ende", country: "Indonesia", img: NO_PHOTO, coords: [-8.849, 121.661] },
+    "GLX": { city: "Galela", country: "Indonesia", img: NO_PHOTO, coords: [1.836, 127.786] },
+    "GTO": { city: "Gorontalo", country: "Indonesia", img: NO_PHOTO, coords: [0.637, 122.85] },
+    "KAZ": { city: "Kao, Halmahera", country: "Indonesia", img: NO_PHOTO, coords: [1.185, 127.896] },
+    "KDI": { city: "Kendari", country: "Indonesia", img: NO_PHOTO, coords: [-4.082, 122.418] },
+    "KJT": { city: "Majalengka", country: "Indonesia", img: NO_PHOTO, coords: [-6.648, 108.167] },
+    "KTG": { city: "Ketapang", country: "Indonesia", img: NO_PHOTO, coords: [-1.817, 109.963] },
+    "LAH": { city: "Labuha", country: "Indonesia", img: NO_PHOTO, coords: [-0.636, 127.502] },
+    "LUV": { city: "Tual", country: "Indonesia", img: NO_PHOTO, coords: [-5.661, 132.731] },
+    "LUW": { city: "Luwuk", country: "Indonesia", img: NO_PHOTO, coords: [-1.039, 122.772] },
+    "MKQ": { city: "Merauke", country: "Indonesia", img: NO_PHOTO, coords: [-8.52, 140.418] },
+    "MKW": { city: "Manokwari", country: "Indonesia", img: NO_PHOTO, coords: [-0.892, 134.049] },
+    "MOF": { city: "Maumere", country: "Indonesia", img: NO_PHOTO, coords: [-8.641, 122.237] },
+    "NAM": { city: "Namlea", country: "Indonesia", img: NO_PHOTO, coords: [-3.236, 127.1] },
+    "NBX": { city: "Nabire", country: "Indonesia", img: NO_PHOTO, coords: [-3.368, 135.496] },
+    "NRE": { city: "Namrole", country: "Indonesia", img: NO_PHOTO, coords: [-3.855, 126.701] },
+    "OTI": { city: "Morotai", country: "Indonesia", img: NO_PHOTO, coords: [2.046, 128.325] },
+    "PGK": { city: "Pangkal Pinang", country: "Indonesia", img: NO_PHOTO, coords: [-2.162, 106.139] },
+    "PKN": { city: "Pangkalan Bun", country: "Indonesia", img: NO_PHOTO, coords: [-2.705, 111.673] },
+    "PKY": { city: "Palangka Raya", country: "Indonesia", img: NO_PHOTO, coords: [-2.225, 113.943] },
+    "PLW": { city: "Palu", country: "Indonesia", img: NO_PHOTO, coords: [-0.919, 119.91] },
+    "PSU": { city: "Putussibau", country: "Indonesia", img: NO_PHOTO, coords: [0.836, 112.937] },
+    "RTG": { city: "Ruteng", country: "Indonesia", img: NO_PHOTO, coords: [-8.597, 120.477] },
+    "SMQ": { city: "Sampit", country: "Indonesia", img: NO_PHOTO, coords: [-2.499, 112.975] },
+    "SOQ": { city: "Sorong", country: "Indonesia", img: NO_PHOTO, coords: [-0.926, 131.121] },
+    "SQN": { city: "Sanana", country: "Indonesia", img: NO_PHOTO, coords: [-2.08, 125.967] },
+    "SWQ": { city: "Sumbawa Besar", country: "Indonesia", img: NO_PHOTO, coords: [-8.489, 117.412] },
+    "SXK": { city: "Saumlaki", country: "Indonesia", img: NO_PHOTO, coords: [-7.988, 131.306] },
+    "TIM": { city: "Timika", country: "Indonesia", img: NO_PHOTO, coords: [-4.528, 136.887] },
+    "TMC": { city: "Tambolaka", country: "Indonesia", img: NO_PHOTO, coords: [-9.41, 119.244] },
+    "TRK": { city: "Tarakan", country: "Indonesia", img: NO_PHOTO, coords: [3.327, 117.566] },
+    "TTE": { city: "Ternate", country: "Indonesia", img: NO_PHOTO, coords: [0.831, 127.381] },
+    "WBA": { city: "Wahai, Seram", country: "Indonesia", img: NO_PHOTO, coords: [-2.814, 129.484] },
+    "WGP": { city: "Waingapu", country: "Indonesia", img: NO_PHOTO, coords: [-9.669, 120.302] },
+    "WMX": { city: "Wamena", country: "Indonesia", img: NO_PHOTO, coords: [-4.102, 138.957] },
+    "ZRI": { city: "Serui", country: "Indonesia", img: NO_PHOTO, coords: [-1.876, 136.228] },
+    "DIL": { city: "Dili", country: "Timor-Leste", img: NO_PHOTO, coords: [-8.547, 125.525] },
+    "BKI": { city: "Kota Kinabalu", country: "Malaysia", img: NO_PHOTO, coords: [5.937, 116.051] },
+    "KCH": { city: "Kuching", country: "Malaysia", img: NO_PHOTO, coords: [1.485, 110.347] },
+    "LGK": { city: "Langkawi", country: "Malaysia", img: NO_PHOTO, coords: [6.33, 99.729] },
+    "PEN": { city: "Penang", country: "Malaysia", img: NO_PHOTO, coords: [5.297, 100.277] },
+    "BWN": { city: "Bandar Seri Begawan", country: "Brunei", img: NO_PHOTO, coords: [4.944, 114.928] },
+    "CNX": { city: "Chiang Mai", country: "Thailand", img: NO_PHOTO, coords: [18.767, 98.963] },
+    "HKT": { city: "Phuket", country: "Thailand", img: NO_PHOTO, coords: [8.113, 98.317] },
+    "DAD": { city: "Da Nang", country: "Vietnam", img: NO_PHOTO, coords: [16.044, 108.199] },
+    "HAN": { city: "Hanoi", country: "Vietnam", img: NO_PHOTO, coords: [21.221, 105.807] },
+    "CAN": { city: "Guangzhou", country: "China", img: NO_PHOTO, coords: [23.392, 113.299] },
+    "PEK": { city: "Beijing", country: "China", img: NO_PHOTO, coords: [40.08, 116.585] },
+    "PVG": { city: "Shanghai", country: "China", img: NO_PHOTO, coords: [31.144, 121.808] },
+    "TPE": { city: "Taipei", country: "Taiwan", img: NO_PHOTO, coords: [25.08, 121.233] },
+    "KIX": { city: "Osaka", country: "Japan", img: NO_PHOTO, coords: [34.427, 135.244] },
+    "BOM": { city: "Mumbai", country: "India", img: NO_PHOTO, coords: [19.09, 72.866] },
+    "DEL": { city: "Delhi", country: "India", img: NO_PHOTO, coords: [28.556, 77.1] },
+    "CMB": { city: "Colombo", country: "Sri Lanka", img: NO_PHOTO, coords: [7.181, 79.884] },
+    "DAC": { city: "Dhaka", country: "Bangladesh", img: NO_PHOTO, coords: [23.843, 90.398] },
+    "KTM": { city: "Kathmandu", country: "Nepal", img: NO_PHOTO, coords: [27.697, 85.359] },
+    "MLE": { city: "Malé", country: "Maldives", img: NO_PHOTO, coords: [4.192, 73.529] },
+    "AUH": { city: "Abu Dhabi", country: "UAE", img: NO_PHOTO, coords: [24.433, 54.651] },
+    "DOH": { city: "Doha", country: "Qatar", img: NO_PHOTO, coords: [25.273, 51.608] },
+    "MCT": { city: "Muscat", country: "Oman", img: NO_PHOTO, coords: [23.593, 58.284] },
+    "JED": { city: "Jeddah", country: "Saudi Arabia", img: NO_PHOTO, coords: [21.68, 39.157] },
+    "RUH": { city: "Riyadh", country: "Saudi Arabia", img: NO_PHOTO, coords: [24.958, 46.699] },
+    "IST": { city: "Istanbul", country: "Türkiye", img: NO_PHOTO, coords: [41.275, 28.752] },
+    "CAI": { city: "Cairo", country: "Egypt", img: NO_PHOTO, coords: [30.122, 31.406] },
+    "ADD": { city: "Addis Ababa", country: "Ethiopia", img: NO_PHOTO, coords: [8.978, 38.799] },
+    "NBO": { city: "Nairobi", country: "Kenya", img: NO_PHOTO, coords: [-1.319, 36.928] },
+    "JNB": { city: "Johannesburg", country: "South Africa", img: NO_PHOTO, coords: [-26.139, 28.246] },
+    "MRU": { city: "Mauritius", country: "Mauritius", img: NO_PHOTO, coords: [-20.43, 57.683] },
+    "PER": { city: "Perth", country: "Australia", img: NO_PHOTO, coords: [-31.94, 115.967] },
+    "AKL": { city: "Auckland", country: "New Zealand", img: NO_PHOTO, coords: [-37.008, 174.792] },
+    "FRA": { city: "Frankfurt", country: "Germany", img: NO_PHOTO, coords: [50.038, 8.562] },
+    "FCO": { city: "Rome", country: "Italy", img: NO_PHOTO, coords: [41.8, 12.239] },
+    "MAD": { city: "Madrid", country: "Spain", img: NO_PHOTO, coords: [40.472, -3.561] },
+    "ZRH": { city: "Zurich", country: "Switzerland", img: NO_PHOTO, coords: [47.458, 8.548] },
+    "LAX": { city: "Los Angeles", country: "USA", img: NO_PHOTO, coords: [33.942, -118.408] },
+    "SFO": { city: "San Francisco", country: "USA", img: NO_PHOTO, coords: [37.621, -122.379] },
+    "YYZ": { city: "Toronto", country: "Canada", img: NO_PHOTO, coords: [43.677, -79.625] }
 };
 
 // --- Advanced Features State ---
@@ -380,7 +466,8 @@ function initMap() {
 
 // --- 3. Search Logic ---
 const LIVE_TIMEOUT_MS = 30000;
-function setStatus(kind, message) {
+const LIVE_WAIT_MS = 8000;
+function setStatus(kind, message, action) {
     const note = document.getElementById('status-note');
     if (!note) return;
     if (!kind) {
@@ -398,7 +485,35 @@ function setStatus(kind, message) {
         note.appendChild(spin);
     }
     note.appendChild(document.createTextNode(message));
+    if (action) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'status-action';
+        btn.textContent = action.label;
+        btn.addEventListener('click', action.run);
+        note.appendChild(btn);
+    }
 }
+
+function renderSkeleton(grid, rows) {
+    grid.innerHTML = '';
+    for (let i = 0; i < rows; i++) {
+        const row = document.createElement('div');
+        row.className = 'pass pass-skeleton';
+        row.setAttribute('aria-hidden', 'true');
+        row.innerHTML = '<span class="sk sk-code"></span><span class="sk sk-dest"></span><span class="sk sk-info"></span><span class="sk sk-fare"></span>';
+        grid.appendChild(row);
+    }
+}
+
+function formatFareDate(iso) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
+    if (!m) return '';
+    const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+    return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+}
+
+let searchSeq = 0;
 
 async function handleSearch(skipGridAnimation = false) {
     const budget = parseInt(document.getElementById('budget').value);
@@ -420,17 +535,27 @@ async function handleSearch(skipGridAnimation = false) {
 
     if (!skipGridAnimation) document.getElementById('results-section').scrollIntoView({ behavior: 'smooth' });
 
-    // --- RENDER MOCK DATA INSTANTLY (perceived speed) ---
-    const mockFiltered = MOCK_DATA.filter(f => {
+    const seq = ++searchSeq;
+    const matches = (f) => {
         const cost = tripType === 'round' ? f.price_round : f.price_one;
-        const matchesBudget = cost <= budget;
         const matchesGeo = geoScope === 'domestic' ? f.country === 'Indonesia' : true;
-        return matchesBudget && matchesGeo;
-    });
-    renderResults(mockFiltered, tripType, originCode, budget, grid, countLabel, activeFilter, budgetDisplay, false);
+        return cost <= budget && matchesGeo;
+    };
+    const mockFiltered = MOCK_DATA.filter(matches);
+    const showSample = () => renderResults(mockFiltered, tripType, originCode, budget, grid, countLabel, activeFilter, budgetDisplay, false);
 
-    // --- FETCH LIVE DATA IN BACKGROUND ---
-    setStatus('loading', 'Checking live fares\u2026 showing sample fares meanwhile.');
+    // Live fares usually land within a few seconds. Hold the list until then, so it is drawn once.
+    countLabel.innerText = 'Checking live fares\u2026';
+    renderSkeleton(grid, 4);
+    setStatus('loading', 'Checking live fares for this budget\u2026');
+    let sampleShown = false;
+    const sampleTimer = setTimeout(() => {
+        if (seq !== searchSeq) return;
+        sampleShown = true;
+        showSample();
+        setStatus('loading', 'Sample fares below while live fares load.');
+    }, LIVE_WAIT_MS);
+
     let results = [];
     let isLive = false;
     const controller = new AbortController();
@@ -445,12 +570,8 @@ async function handleSearch(skipGridAnimation = false) {
             // Map API data to our App Data Structure
             results = apiData.map((flight, idx) => {
                 const destCode = flight.destination;
-                const meta = AIRPORT_DB[destCode] || {
-                    city: `Unknown (${destCode})`,
-                    country: "Global",
-                    img: "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?q=80&w=800", // Fallback
-                    coords: [0, 0] // Map wont work well for unknown
-                };
+                const meta = AIRPORT_DB[destCode];
+                if (!meta) return null;
 
                 const cost = parseFloat(flight.price.total);
 
@@ -470,33 +591,35 @@ async function handleSearch(skipGridAnimation = false) {
                     hotelPrice: cost * 0.5,
                     departureDate: flight.departureDate
                 };
-            });
-            if (results.length > 0) {
-                isLive = true;
-                setStatus(null);
-            } else {
-                setStatus('sample', 'Sample fares. No live fare fits this budget right now.');
-            }
+            }).filter(Boolean);
+            isLive = results.length > 0;
         } else {
             throw new Error("Server not reachable");
         }
     } catch (err) {
         void err;
-        setStatus('sample', 'Sample fares, live check failed.');
     } finally {
         clearTimeout(liveTimer);
+        clearTimeout(sampleTimer);
     }
 
-    // Re-render with live data if we got it from the API
-    if (isLive && results.length > 0) {
-        const filtered = results.filter(f => {
-            const cost = tripType === 'round' ? f.price_round : f.price_one;
-            const matchesBudget = cost <= budget;
-            const matchesGeo = geoScope === 'domestic' ? f.country === 'Indonesia' : true;
-            return matchesBudget && matchesGeo;
-        });
-
-        renderResults(filtered, tripType, originCode, budget, grid, countLabel, activeFilter, budgetDisplay, isLive);
+    if (seq === searchSeq) {
+        const liveFiltered = isLive ? results.filter(matches) : [];
+        const showLive = () => {
+            renderResults(liveFiltered, tripType, originCode, budget, grid, countLabel, activeFilter, budgetDisplay, true);
+            setStatus(null);
+        };
+        if (isLive && liveFiltered.length > 0) {
+            if (sampleShown) {
+                const n = liveFiltered.length;
+                setStatus('ready', `${n} live ${n === 1 ? 'fare is' : 'fares are'} in.`, { label: 'Show live fares', run: showLive });
+            } else {
+                showLive();
+            }
+        } else {
+            if (!sampleShown) showSample();
+            setStatus('sample', isLive ? 'Sample fares. No live fare fits this budget right now.' : 'Sample fares, live check failed.');
+        }
     }
 
     saveSearch({ origin: originSelect.value, budget, tripType, geoScope, datePref: document.getElementById('datePref').value });
@@ -594,9 +717,11 @@ function renderResults(filtered, tripType, originCode, budget, grid, countLabel,
         card.setAttribute('role', 'listitem');
         card.style.animationDelay = `${Math.min(index, 12) * 0.05}s`;
 
-        const safeImg = typeof f.img === 'string' && (f.img.startsWith('https://') || /^images\/[\w-]+\.(jpg|png|webp)$/.test(f.img)) ? f.img : 'https://images.unsplash.com/photo-1436491865332-7a61a109cc05?q=80&w=800';
+        const safeImg = typeof f.img === 'string' && (f.img.startsWith('https://') || /^images\/[\w-]+\.(jpg|png|webp|svg)$/.test(f.img)) ? f.img : NO_PHOTO;
         const stopsLabel = f.stops > 0 ? `${f.stops} stop` : 'Direct';
-        const fareNote = f.departureDate ? f.departureDate : (tripType === 'one' ? 'One Way' : 'Round Trip');
+        const tripText = tripType === 'one' ? 'One-way' : 'Round trip';
+        const dateText = formatFareDate(safeDate);
+        const fareNote = dateText ? `${tripText} \u00b7 ${dateText}` : tripText;
 
         card.innerHTML = `
             <div class="pass-code num" title="${sanitize(f.airport)}">${sanitize(f.airport)}</div>
@@ -605,7 +730,7 @@ function renderResults(filtered, tripType, originCode, budget, grid, countLabel,
                      alt=""
                      width="56" height="56"
                      loading="lazy"
-                     onerror="this.src='https://images.unsplash.com/photo-1436491865332-7a61a109cc05?q=80&w=800'; this.onerror=null;"
+                     onerror="this.src='images/no-photo.svg'; this.onerror=null;"
                      class="pass-thumb">
                 <div>
                     <h3 class="pass-city">${sanitize(f.city)}</h3>
@@ -642,7 +767,7 @@ function renderResults(filtered, tripType, originCode, budget, grid, countLabel,
 function fitMadLib(sel) {
     const cs = getComputedStyle(sel);
     const probe = document.createElement('span');
-    probe.style.cssText = `position:absolute;visibility:hidden;white-space:pre;font:${cs.font};letter-spacing:${cs.letterSpacing}`;
+    probe.style.cssText = `position:absolute;visibility:hidden;white-space:pre;font-family:${cs.fontFamily};font-size:${cs.fontSize};font-style:${cs.fontStyle};font-weight:${cs.fontWeight};font-variant-numeric:${cs.fontVariantNumeric};letter-spacing:${cs.letterSpacing}`;
     probe.textContent = sel.options[sel.selectedIndex]?.text || '';
     document.body.appendChild(probe);
     const pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
@@ -658,6 +783,13 @@ document.addEventListener('change', (e) => {
     if (e.target.classList && e.target.classList.contains('mad-lib-select')) fitMadLib(e.target);
 });
 window.addEventListener('resize', fitAllMadLibs);
+
+function syncNav() {
+    const nav = document.querySelector('.site-nav');
+    if (nav) nav.classList.toggle('is-stuck', window.scrollY > 8);
+}
+window.addEventListener('scroll', syncNav, { passive: true });
+document.addEventListener('DOMContentLoaded', syncNav);
 
 document.addEventListener("DOMContentLoaded", function () {
     fitAllMadLibs();

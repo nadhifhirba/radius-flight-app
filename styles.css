@@ -229,11 +229,7 @@ body.dark #fullscreen-menu { background-color: var(--color-slate-950); color: va
 }
 
 .mad-lib-price {
-    font-family: var(--font-mono);
-    font-style: normal;
-    font-size: 0.84em;
-    font-weight: 400;
-    letter-spacing: -0.045em;
+    font-variant-numeric: lining-nums tabular-nums;
 }
 .mad-lib-select option {
     font-style: normal;
@@ -316,6 +312,31 @@ body.dark .search-chip:hover { background: var(--color-slate-100); color: var(--
 
 .status-note[data-kind="error"] { color: #9a3412; }
 .status-note[data-kind="sample"] { color: var(--color-slate-700); font-style: italic; }
+.status-note[data-kind="ready"] { color: var(--text-main); }
+
+.status-action {
+    min-height: 44px;
+    padding: 0 1.25rem;
+    border-radius: 9999px;
+    background: var(--color-slate-900);
+    color: #fff;
+    font-size: 0.875rem;
+    font-weight: 500;
+    transition: background-color 0.2s ease;
+}
+
+.status-action:hover { background: var(--color-sky-700); }
+body.dark .status-action { background: var(--color-slate-100); color: var(--color-slate-900); }
+
+.pass-skeleton { animation: none; pointer-events: none; }
+.pass-skeleton:hover { box-shadow: none; }
+.sk { display: block; height: 0.875rem; border-radius: 4px; background: var(--color-slate-300); opacity: 0.55; animation: skPulse 1.4s ease-in-out infinite; }
+.sk-code { grid-area: code; width: 4.5rem; height: 2rem; }
+.sk-dest { grid-area: dest; width: 70%; }
+.sk-info { grid-area: info; width: 55%; }
+.sk-fare { grid-area: fare; width: 8rem; height: 1.5rem; justify-self: end; }
+body.dark .sk { background: var(--color-slate-700); }
+@keyframes skPulse { 50% { opacity: 0.25; } }
 body.dark .status-note { color: var(--color-slate-300); }
 body.dark .status-note[data-kind="error"] { color: #fdba74; }
 
@@ -515,6 +536,8 @@ body.dark .signal-wait { background: #78350f; color: #fde68a; }
 
 .pass-price {
     display: block;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
     font-size: 1.5rem;
     font-weight: 600;
     letter-spacing: -0.02em;
@@ -524,6 +547,7 @@ body.dark .signal-wait { background: #78350f; color: #fde68a; }
 
 .pass-fare-note {
     display: block;
+    white-space: nowrap;
     margin-top: 0.25rem;
     font-size: 0.75rem;
     color: var(--color-slate-600);
@@ -601,7 +625,7 @@ body.dark .share-btn:hover { color: #38bdf8; }
 
 @media (min-width: 768px) {
     .pass {
-        grid-template-columns: 6rem minmax(0, 1.3fr) minmax(0, 1.2fr) 11rem;
+        grid-template-columns: 6rem minmax(0, 1.3fr) minmax(0, 1.2fr) 14.5rem;
         grid-template-areas:
             "code dest info fare"
             ". act act act";
@@ -655,7 +679,7 @@ body.dark .share-btn:hover { color: #38bdf8; }
 
 @media (min-width: 1280px) {
     .pass {
-        grid-template-columns: 7rem minmax(0, 1.3fr) minmax(0, 1.2fr) 12rem 17rem;
+        grid-template-columns: 7rem minmax(0, 1.3fr) minmax(0, 1.2fr) 14.5rem 17rem;
         grid-template-areas: "code dest info fare act";
     }
 
@@ -725,3 +749,7 @@ body.dark .deal-meter-bar { background: var(--color-slate-700); }
     overflow: clip;
     vertical-align: baseline;
 }
+
+.site-nav { transition: background-color 0.2s ease, border-color 0.2s ease; border-bottom: 1px solid transparent; }
+.site-nav.is-stuck { mix-blend-mode: normal; background: var(--bg-secondary); border-bottom-color: var(--color-slate-300); }
+body.dark .site-nav.is-stuck { background: var(--color-slate-950); border-bottom-color: var(--color-slate-800); }
