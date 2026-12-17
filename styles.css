@@ -399,6 +399,7 @@ body.dark .empty-sub { color: var(--color-slate-400); }
 
 /* Departure board */
 .pass-list { display: block; }
+.pass-list.hidden { display: none; }
 
 .pass {
     --pass-line: var(--color-slate-300);
@@ -418,7 +419,8 @@ body.dark .empty-sub { color: var(--color-slate-400); }
 
 body.dark .pass { --pass-line: var(--color-slate-700); }
 
-.pass:hover { box-shadow: inset 3px 0 0 var(--color-sky-500); }
+.pass:hover { background: rgba(14, 165, 233, 0.05); }
+body.dark .pass:hover { background: rgba(56, 189, 248, 0.06); }
 
 #results-section { scroll-margin-top: 6rem; }
 
@@ -753,3 +755,69 @@ body.dark .deal-meter-bar { background: var(--color-slate-700); }
 .site-nav { transition: background-color 0.2s ease, border-color 0.2s ease; border-bottom: 1px solid transparent; }
 .site-nav.is-stuck { mix-blend-mode: normal; background: var(--bg-secondary); border-bottom-color: var(--color-slate-300); }
 body.dark .site-nav.is-stuck { background: var(--color-slate-950); border-bottom-color: var(--color-slate-800); }
+
+/* Sort note and legend */
+.result-head { display: flex; flex-direction: column; gap: 0.25rem; }
+.sort-note {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    color: var(--color-slate-600);
+}
+.sort-note.hidden { display: none; }
+body.dark .sort-note { color: var(--color-slate-400); }
+.map-legend-title {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-slate-600);
+}
+
+/* Quiet retry */
+.status-link {
+    min-height: 44px;
+    padding: 0 0.25rem;
+    font-style: normal;
+    font-size: 0.9375rem;
+    color: var(--color-sky-700);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+.status-link:hover { color: var(--text-main); }
+body.dark .status-link { color: #7dd3fc; }
+
+/* City tile for places without a photo */
+.pass-tile {
+    align-items: center;
+    justify-content: center;
+    background: #e8eef5;
+    color: var(--color-slate-700);
+    font-style: italic;
+    font-size: 1.75rem;
+    line-height: 1;
+    border: 1px solid var(--color-slate-300);
+}
+@media (min-width: 768px) { .pass-tile { display: flex; } }
+body.dark .pass-tile { background: var(--color-slate-800); color: var(--color-slate-300); border-color: var(--color-slate-700); }
+
+/* One value rating */
+.pass-rate {
+    display: inline-block;
+    padding: 0.125rem 0.5rem;
+    border-radius: 4px;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    max-width: 100%;
+}
+.pass-rate-hint { display: block; font-weight: 500; text-transform: none; letter-spacing: 0.02em; }
+.rate-great { background: #d1fae5; color: #065f46; }
+.rate-fair { background: var(--color-slate-100); color: var(--color-slate-700); }
+.rate-high { background: #ffedd5; color: #9a3412; }
+body.dark .rate-great { background: #064e3b; color: #a7f3d0; }
+body.dark .rate-fair { background: var(--color-slate-800); color: var(--color-slate-300); }
+body.dark .rate-high { background: #7c2d12; color: #fed7aa; }

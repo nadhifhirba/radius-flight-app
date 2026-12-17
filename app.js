@@ -452,9 +452,8 @@ function switchView(view) {
 function initMap() {
     try {
         map = L.map('map-container').setView([2.3, 110], 4);
-        const tileLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-            attribution: '&copy; OpenStreetMap &copy; CARTO',
-            subdomains: 'abcd',
+        const tileLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
             maxZoom: 19
         }).addTo(map);
         tileLayer.once('tileerror', showMapUnavailable);
@@ -488,7 +487,7 @@ function setStatus(kind, message, action) {
     if (action) {
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'status-action';
+        btn.className = action.quiet ? 'status-link' : 'status-action';
         btn.textContent = action.label;
         btn.addEventListener('click', action.run);
         note.appendChild(btn);
@@ -618,15 +617,31 @@ async function handleSearch(skipGridAnimation = false) {
             }
         } else {
             if (!sampleShown) showSample();
-            setStatus('sample', isLive ? 'Sample fares. No live fare fits this budget right now.' : 'Sample fares, live check failed.');
+            if (isLive) {
+                setStatus('sample', 'Sample fares. No live fare fits this budget right now.');
+            } else {
+                setStatus('sample', 'Sample fares, live check failed.', { label: 'Try again', quiet: true, run: () => handleSearch(true) });
+            }
         }
     }
 
     saveSearch({ origin: originSelect.value, budget, tripType, geoScope, datePref: document.getElementById('datePref').value });
 }
 
+const costOf = (f, tripType) => tripType === 'round' ? f.price_round : f.price_one;
+
+function cityTile(city) {
+    const letter = (city || '?').trim().charAt(0).toUpperCase();
+    return `<span class="pass-thumb pass-tile" aria-hidden="true">${sanitize(letter)}</span>`;
+}
+
 function renderResults(filtered, tripType, originCode, budget, grid, countLabel, activeFilter, budgetDisplay, isLive) {
+    filtered = filtered.filter(f => costOf(f, tripType) <= budget).sort((a, b) => costOf(a, tripType) - costOf(b, tripType));
     activeFilter.classList.remove('hidden');
+    const legendTitle = document.getElementById('legend-title');
+    if (legendTitle) legendTitle.textContent = tripType === 'round' ? 'Round-trip cost' : 'One-way cost';
+    const sortNote = document.getElementById('sort-note');
+    if (sortNote) sortNote.classList.toggle('hidden', filtered.length < 2);
     budgetDisplay.innerText = formatCurrency(budget);
 
     // --- MAP UPDATE ---
@@ -637,17 +652,16 @@ function renderResults(filtered, tripType, originCode, budget, grid, countLabel,
         filtered.forEach(f => {
             if (f.coords[0] === 0) return;
 
-            const cost = tripType === 'round' ? f.price_round : f.price_one;
-            let color = '#22c55e';
-            if (cost < 500000) color = '#10b981';
-            else if (cost < 1000000) color = '#f59e0b';
-            else color = '#ef4444';
+            const cost = costOf(f, tripType);
+            let color = '#10b981';
+            if (cost >= 1000000) color = '#ef4444';
+            else if (cost >= 500000) color = '#f59e0b';
 
             const circle = L.circleMarker(f.coords, {
                 radius: 8, fillColor: color, color: '#ffffff', weight: 2, opacity: 1, fillOpacity: 0.8
             }).addTo(map);
 
-            const safePopupImg = /^(https:\/\/|images\/)/.test(f.img) ? f.img : '';
+            const safePopupImg = f.img !== NO_PHOTO && /^(https:\/\/|images\/)/.test(f.img) ? f.img : '';
             circle.bindPopup(`
                 <div class="p-3">
                     ${safePopupImg ? `<img src="${safePopupImg}" width="200" height="96" class="w-full h-24 object-cover rounded-lg mb-2" loading="lazy" alt="${sanitize(f.city)}">` : ''}
@@ -675,7 +689,7 @@ function renderResults(filtered, tripType, originCode, budget, grid, countLabel,
         return;
     }
 
-    countLabel.innerText = `Found ${filtered.length} destinations${isLive ? ' (Live)' : ' (Sample)'}`;
+    countLabel.innerText = `Found ${filtered.length} ${filtered.length === 1 ? 'destination' : 'destinations'}${isLive ? ' (Live)' : ' (Sample)'}`;
 
     const costs = filtered.map(x => tripType === 'round' ? x.price_round : x.price_one).sort((a, b) => a - b);
     const medianCost = costs[Math.floor(costs.length / 2)] || 1;
@@ -685,17 +699,9 @@ function renderResults(filtered, tripType, originCode, budget, grid, countLabel,
         // Live results carry no price history, so rank each fare against the median of this search.
         const ratio = cost / medianCost;
 
-        let dealLabel = "Fair Price";
-        let dealClass = "deal-fair";
-        let barColor = "bg-slate-400";
-        let barWidth = "60%";
-
-        if (ratio < 0.8) { dealLabel = "Great Value"; dealClass = "deal-great"; barColor = "bg-emerald-600"; barWidth = "90%"; }
-        else if (ratio > 1.1) { dealLabel = "Standard"; dealClass = "deal-high"; barColor = "bg-orange-600"; barWidth = "30%"; }
-
-        // Prediction Logic (Mock)
-        const prediction = ratio < 0.8 ? "Buy Now" : "Wait"; // same cut-off as Great Value, so badge and label agree
-        const predictionClass = prediction === "Buy Now" ? "signal-buy" : "signal-wait";
+        let rating = { label: 'Fair price', hint: 'No rush', cls: 'rate-fair' };
+        if (ratio < 0.8) rating = { label: 'Great value', hint: 'Book now', cls: 'rate-great' };
+        else if (ratio > 1.1) rating = { label: 'Above typical', hint: 'Better to wait', cls: 'rate-high' };
 
         const INDONESIAN_AIRPORTS = ['DPS','SUB','KNO','LBJ','LOP','JOG','BPN','PLM','MDC','UPG','YIA','CGK','HLP','BDJ','BDO','BEJ','BIK','BKS','BMU','BTH','BUW','DJB','DJJ','ENE','GLX','GTO','KAZ','KDI','KJT','KOE','KTG','LAH','LUW','MKQ','MKW','MLG','MOF','NAM','NBX','NRE','OTI','PDG','PGK','PKN','PKU','PKY','PLW','PNK','PSU','RTG','SMQ','SOC','SOQ','SQN','SRG','SWQ','SXK','TIM','TJQ','TMC','TRK','TTE','WBA','WGP','WMX','ZRI','AMQ'];
         const isIndonesian = INDONESIAN_AIRPORTS.includes(f.airport);
@@ -718,6 +724,7 @@ function renderResults(filtered, tripType, originCode, budget, grid, countLabel,
         card.style.animationDelay = `${Math.min(index, 12) * 0.05}s`;
 
         const safeImg = typeof f.img === 'string' && (f.img.startsWith('https://') || /^images\/[\w-]+\.(jpg|png|webp|svg)$/.test(f.img)) ? f.img : NO_PHOTO;
+        const hasPhoto = safeImg !== NO_PHOTO;
         const stopsLabel = f.stops > 0 ? `${f.stops} stop` : 'Direct';
         const tripText = tripType === 'one' ? 'One-way' : 'Round trip';
         const dateText = formatFareDate(safeDate);
@@ -726,26 +733,23 @@ function renderResults(filtered, tripType, originCode, budget, grid, countLabel,
         card.innerHTML = `
             <div class="pass-code num" title="${sanitize(f.airport)}">${sanitize(f.airport)}</div>
             <div class="pass-dest">
-                <img src="${safeImg}"
+                ${hasPhoto ? `<img src="${safeImg}"
                      alt=""
                      width="56" height="56"
                      loading="lazy"
-                     onerror="this.src='images/no-photo.svg'; this.onerror=null;"
-                     class="pass-thumb">
+                     onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'pass-thumb pass-tile',textContent:this.dataset.l}));"
+                     data-l="${sanitize((f.city || '?').charAt(0).toUpperCase())}"
+                     class="pass-thumb">` : cityTile(f.city)}
                 <div>
                     <h3 class="pass-city">${sanitize(f.city)}</h3>
                     <p class="pass-meta">${sanitize(f.country)}</p>
-                    <div class="pass-deal">
-                        <span class="pass-deal-label ${dealClass}">${dealLabel}</span>
-                        <div class="deal-meter-bar"><div class="deal-meter-fill ${barColor}" style="width: ${barWidth}"></div></div>
-                    </div>
                 </div>
             </div>
             <dl class="pass-info num">
                 <div><dt>Route</dt><dd>${sanitize(safeOrigin)} &rarr; ${sanitize(f.airport)}</dd></div>
                 <div><dt>Flight</dt><dd>${stopsLabel}</dd></div>
                 <div><dt>Airline</dt><dd>${sanitize(f.airline || '')}</dd></div>
-                <div><dt>Signal</dt><dd><span class="pass-signal ${predictionClass}">${prediction}</span></dd></div>
+                <div><dt>Rating</dt><dd><span class="pass-rate ${rating.cls}">${rating.label}<span class="pass-rate-hint">${rating.hint}</span></span></dd></div>
             </dl>
             <div class="pass-fare">
                 <span class="pass-price num">${formatCurrency(cost)}</span>
