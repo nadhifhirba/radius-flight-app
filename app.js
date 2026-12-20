@@ -288,6 +288,7 @@ function toggleDarkMode() {
         if (typeof lucide !== 'undefined') lucide.createIcons();
     }
 
+    drawPins();
     showToast(`${isDark ? 'Night Flight' : 'Standard View'} activated`, 'info');
 }
 
@@ -444,7 +445,7 @@ function switchView(view) {
                 showMapUnavailable();
             }
         } else {
-            setTimeout(() => { map.invalidateSize(); }, 200);
+            setTimeout(() => { map.invalidateSize(); drawPins(); }, 200);
         }
     }
 }
@@ -457,6 +458,7 @@ function initMap() {
             maxZoom: 19
         }).addTo(map);
         tileLayer.once('tileerror', showMapUnavailable);
+        drawPins();
     } catch (err) {
         void err;
         showMapUnavailable();
@@ -609,11 +611,10 @@ async function handleSearch(skipGridAnimation = false) {
             setStatus(null);
         };
         if (isLive && liveFiltered.length > 0) {
+            showLive();
             if (sampleShown) {
                 const n = liveFiltered.length;
-                setStatus('ready', `${n} live ${n === 1 ? 'fare is' : 'fares are'} in.`, { label: 'Show live fares', run: showLive });
-            } else {
-                showLive();
+                setStatus('ready', `${n} live ${n === 1 ? 'fare' : 'fares'} replaced the sample.`);
             }
         } else {
             if (!sampleShown) showSample();
@@ -635,6 +636,74 @@ function cityTile(city) {
     return `<span class="pass-thumb pass-tile" aria-hidden="true">${sanitize(letter)}</span>`;
 }
 
+let lastPins = null;
+const BAND_COLORS = ['#10b981', '#f59e0b', '#ef4444'];
+
+function shortRupiah(value) {
+    if (value >= 1000000) return `Rp ${(Math.round(value / 100000) / 10).toLocaleString('id-ID')}M`;
+    return `Rp ${Math.round(value / 1000).toLocaleString('id-ID')}k`;
+}
+
+function bandFor(cost, budget) {
+    if (cost < budget * 0.5) return 0;
+    if (cost <= budget * 0.8) return 1;
+    return 2;
+}
+
+function updateLegend(budget) {
+    const labels = [
+        `Under ${shortRupiah(budget * 0.5)}`,
+        `${shortRupiah(budget * 0.5)} to ${shortRupiah(budget * 0.8)}`,
+        `${shortRupiah(budget * 0.8)} to ${shortRupiah(budget)}`
+    ];
+    labels.forEach((text, i) => {
+        const node = document.getElementById(`legend-band-${i}`);
+        if (node) node.textContent = text;
+    });
+}
+
+function drawPins() {
+    if (!map || !lastPins) return;
+    const { filtered, tripType, originCode, budget } = lastPins;
+    markers.forEach(m => map.removeLayer(m));
+    markers = [];
+
+    const origin = AIRPORT_DB[originCode];
+    if (origin && origin.coords[0] !== 0) {
+        const dark = document.body.classList.contains('dark');
+        const home = L.circleMarker(origin.coords, {
+            radius: 9, fillColor: dark ? '#f1f5f9' : '#0f172a', color: dark ? '#0f172a' : '#ffffff', weight: 3, opacity: 1, fillOpacity: 1
+        }).addTo(map);
+        home.bindTooltip(`${sanitize(origin.city)} (${sanitize(originCode)})`, { permanent: true, direction: 'top', offset: [0, -10], className: 'origin-tip' });
+        markers.push(home);
+    }
+
+    const bounds = [];
+    filtered.forEach(f => {
+        if (!f.coords || f.coords[0] === 0) return;
+        const cost = costOf(f, tripType);
+        const circle = L.circleMarker(f.coords, {
+            radius: 8, fillColor: BAND_COLORS[bandFor(cost, budget)], color: '#ffffff', weight: 2, opacity: 1, fillOpacity: 0.9
+        }).addTo(map);
+
+        const safePopupImg = f.img !== NO_PHOTO && /^(https:\/\/|images\/)/.test(f.img) ? f.img : '';
+        circle.bindPopup(`
+            <div class="p-3">
+                ${safePopupImg ? `<img src="${safePopupImg}" width="200" height="96" class="w-full h-24 object-cover rounded-lg mb-2" loading="lazy" alt="${sanitize(f.city)}">` : ''}
+                <h4 class="font-bold text-slate-900">${sanitize(f.city)}</h4>
+                <p class="text-xs text-slate-500 mb-2">${sanitize(f.airport)}</p>
+                <p class="text-sm font-semibold text-sky-700">${formatCurrency(cost)}</p>
+            </div>
+        `);
+        markers.push(circle);
+        bounds.push(f.coords);
+    });
+    if (bounds.length && origin) {
+        bounds.push(origin.coords);
+        map.fitBounds(bounds, { padding: [40, 40], maxZoom: 6 });
+    }
+}
+
 function renderResults(filtered, tripType, originCode, budget, grid, countLabel, activeFilter, budgetDisplay, isLive) {
     filtered = filtered.filter(f => costOf(f, tripType) <= budget).sort((a, b) => costOf(a, tripType) - costOf(b, tripType));
     activeFilter.classList.remove('hidden');
@@ -644,35 +713,9 @@ function renderResults(filtered, tripType, originCode, budget, grid, countLabel,
     if (sortNote) sortNote.classList.toggle('hidden', filtered.length < 2);
     budgetDisplay.innerText = formatCurrency(budget);
 
-    // --- MAP UPDATE ---
-    if (map) {
-        markers.forEach(m => map.removeLayer(m));
-        markers = [];
-
-        filtered.forEach(f => {
-            if (f.coords[0] === 0) return;
-
-            const cost = costOf(f, tripType);
-            let color = '#10b981';
-            if (cost >= 1000000) color = '#ef4444';
-            else if (cost >= 500000) color = '#f59e0b';
-
-            const circle = L.circleMarker(f.coords, {
-                radius: 8, fillColor: color, color: '#ffffff', weight: 2, opacity: 1, fillOpacity: 0.8
-            }).addTo(map);
-
-            const safePopupImg = f.img !== NO_PHOTO && /^(https:\/\/|images\/)/.test(f.img) ? f.img : '';
-            circle.bindPopup(`
-                <div class="p-3">
-                    ${safePopupImg ? `<img src="${safePopupImg}" width="200" height="96" class="w-full h-24 object-cover rounded-lg mb-2" loading="lazy" alt="${sanitize(f.city)}">` : ''}
-                    <h4 class="font-bold text-slate-900">${sanitize(f.city)}</h4>
-                    <p class="text-xs text-slate-500 mb-2">${sanitize(f.airport)}</p>
-                    <p class="text-sm font-semibold text-sky-700">${formatCurrency(cost)}</p>
-                </div>
-            `);
-            markers.push(circle);
-        });
-    }
+    lastPins = { filtered, tripType, originCode, budget };
+    updateLegend(budget);
+    drawPins();
 
     grid.innerHTML = '';
 
