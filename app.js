@@ -720,7 +720,7 @@ function drawPins() {
     });
     bandCounts.forEach((n, i) => {
         const row = document.getElementById(`legend-band-${i}`)?.parentElement;
-        if (row) row.hidden = n === 0;
+        if (row) row.classList.toggle('hidden', n === 0);
     });
     if (bounds.length && origin) {
         bounds.push(origin.coords);
