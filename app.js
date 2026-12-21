@@ -339,24 +339,40 @@ function applyHistorySearch(origin, budget, tripType, geoScope, datePref) {
 }
 
 // --- Google Sign-in ---
-window.onload = function () {
-    google.accounts.id.initialize({
-        client_id: window.GOOGLE_CLIENT_ID || '',
-        callback: handleCredentialResponse
-    });
+let gsiLoading = null;
 
-    // Hidden render to enable logic
-    google.accounts.id.renderButton(
-        document.getElementById("google-signin-hidden"),
-        { theme: "outline", size: "large" }
-    );
-};
+function loadGoogleSignIn() {
+    if (window.google?.accounts?.id) return Promise.resolve(true);
+    if (!window.GOOGLE_CLIENT_ID) return Promise.resolve(false);
+    if (!gsiLoading) {
+        gsiLoading = new Promise((resolve) => {
+            const script = document.createElement('script');
+            script.src = 'https://accounts.google.com/gsi/client';
+            script.async = true;
+            script.onload = () => {
+                google.accounts.id.initialize({
+                    client_id: window.GOOGLE_CLIENT_ID,
+                    callback: handleCredentialResponse
+                });
+                resolve(true);
+            };
+            script.onerror = () => resolve(false);
+            document.head.appendChild(script);
+        });
+    }
+    return gsiLoading;
+}
 
-function triggerGoogleSignIn() {
-    // Programmatically trigger the Google Sign-in
-    // Note: Standard GSI doesn't allow direct JS trigger, so we show the hidden button or prompt one-tap
-    google.accounts.id.prompt();
+async function triggerGoogleSignIn() {
     showToast("Opening Google sign-in...", "info");
+    const ready = await loadGoogleSignIn();
+    if (ready) {
+        google.accounts.id.prompt();
+    } else if (window.Auth) {
+        window.Auth.signInWithGoogle();
+    } else {
+        showToast('Sign-in is not available right now', 'error');
+    }
 }
 
 function handleCredentialResponse(response) {
@@ -507,11 +523,13 @@ function renderSkeleton(grid, rows) {
     }
 }
 
-function formatFareDate(iso) {
+function formatFareDate(iso, datePref) {
     const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
     if (!m) return '';
     const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
-    return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+    const text = d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+    const weekend = [0, 5, 6].includes(d.getUTCDay());
+    return datePref === 'any' && !weekend ? `cheapest date ${text}` : text;
 }
 
 let searchSeq = 0;
@@ -679,9 +697,11 @@ function drawPins() {
     }
 
     const bounds = [];
+    const bandCounts = [0, 0, 0];
     filtered.forEach(f => {
         if (!f.coords || f.coords[0] === 0) return;
         const cost = costOf(f, tripType);
+        bandCounts[bandFor(cost, budget)] += 1;
         const circle = L.circleMarker(f.coords, {
             radius: 8, fillColor: BAND_COLORS[bandFor(cost, budget)], color: '#ffffff', weight: 2, opacity: 1, fillOpacity: 0.9
         }).addTo(map);
@@ -697,6 +717,10 @@ function drawPins() {
         `);
         markers.push(circle);
         bounds.push(f.coords);
+    });
+    bandCounts.forEach((n, i) => {
+        const row = document.getElementById(`legend-band-${i}`)?.parentElement;
+        if (row) row.hidden = n === 0;
     });
     if (bounds.length && origin) {
         bounds.push(origin.coords);
@@ -735,6 +759,8 @@ function renderResults(filtered, tripType, originCode, budget, grid, countLabel,
     countLabel.innerText = `Found ${filtered.length} ${filtered.length === 1 ? 'destination' : 'destinations'}${isLive ? ' (Live)' : ' (Sample)'}`;
 
     const costs = filtered.map(x => tripType === 'round' ? x.price_round : x.price_one).sort((a, b) => a - b);
+    const repeatCount = new Map();
+    costs.forEach((c) => repeatCount.set(c, (repeatCount.get(c) || 0) + 1));
     const medianCost = costs[Math.floor(costs.length / 2)] || 1;
 
     filtered.forEach((f, index) => {
@@ -770,7 +796,8 @@ function renderResults(filtered, tripType, originCode, budget, grid, countLabel,
         const hasPhoto = safeImg !== NO_PHOTO;
         const stopsLabel = f.stops > 0 ? `${f.stops} stop` : 'Direct';
         const tripText = tripType === 'one' ? 'One-way' : 'Round trip';
-        const dateText = formatFareDate(safeDate);
+        const dateText = formatFareDate(safeDate, document.getElementById('datePref')?.value);
+        const estimate = repeatCount.get(cost) > 1;
         const fareNote = dateText ? `${tripText} \u00b7 ${dateText}` : tripText;
 
         card.innerHTML = `
@@ -797,6 +824,7 @@ function renderResults(filtered, tripType, originCode, budget, grid, countLabel,
             <div class="pass-fare">
                 <span class="pass-price num">${formatCurrency(cost)}</span>
                 <span class="pass-fare-note num">${sanitize(fareNote)}</span>
+                ${estimate ? '<span class="pass-fare-note pass-estimate" title="The same fare shows on more than one route. Confirm it on the booking site.">Estimated price</span>' : ''}
             </div>
             <div class="pass-actions">
                 <a href="${primaryLink}" target="_blank" rel="noopener" class="pass-btn pass-btn-primary affiliate-link" data-destination="${f.airport}" data-origin="${originCode}" data-provider="${primaryLabel.toLowerCase()}" data-price="${cost}">${primaryLabel}</a>

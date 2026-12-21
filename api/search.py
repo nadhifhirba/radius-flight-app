@@ -129,7 +129,8 @@ class handler(BaseHTTPRequestHandler):
             self._respond(400, {"error": "maxPrice must be an integer"})
             return
 
-        travel_date = (datetime.now() + timedelta(days=30)).strftime("%Y-%m-%d")
+        first = datetime.now() + timedelta(days=30)
+        travel_date = (first + timedelta(days=(5 - first.weekday()) % 7)).strftime("%Y-%m-%d")
         date_pref = params.get("datePref", ["flexible"])[0]
         if date_pref and date_pref != "flexible":
             month_map = {"january":1,"february":2,"march":3,"april":4,"may":5,"june":6,
@@ -139,7 +140,7 @@ class handler(BaseHTTPRequestHandler):
                 now = datetime.now()
                 year = now.year if target_month >= now.month else now.year + 1
                 travel_date = datetime(year, target_month, 15).strftime("%Y-%m-%d")
-        cache_key = f"radius:v4:{origin.upper()}:{max_price_idr}:{travel_date}"
+        cache_key = f"radius:v5:{origin.upper()}:{max_price_idr}:{travel_date}"
 
         cached = cache_get(cache_key)
         if cached is not None and len(cached) > 0:
