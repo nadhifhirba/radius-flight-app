@@ -536,6 +536,7 @@ body.dark .signal-wait { background: #78350f; color: #fde68a; }
 
 body.dark .pass-fare-note { color: var(--color-slate-400); }
 .pass-estimate { font-style: italic; }
+.pass-sample { font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
 
 .pass-actions {
     grid-area: act;

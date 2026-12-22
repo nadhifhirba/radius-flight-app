@@ -474,6 +474,7 @@ function initMap() {
             maxZoom: 19
         }).addTo(map);
         tileLayer.once('tileerror', showMapUnavailable);
+        map.on('zoomend', spreadPins);
         drawPins();
     } catch (err) {
         void err;
@@ -564,7 +565,7 @@ async function handleSearch(skipGridAnimation = false) {
     const showSample = () => renderResults(mockFiltered, tripType, originCode, budget, grid, countLabel, activeFilter, budgetDisplay, false);
 
     // Live fares usually land within a few seconds. Hold the list until then, so it is drawn once.
-    countLabel.innerText = 'Checking live fares\u2026';
+    countLabel.innerText = 'Checking live fares, usually about 20 seconds\u2026';
     renderSkeleton(grid, 4);
     setStatus('loading', 'Checking live fares for this budget\u2026');
     let sampleShown = false;
@@ -715,6 +716,7 @@ function drawPins() {
                 <p class="text-sm font-semibold text-sky-700">${formatCurrency(cost)}</p>
             </div>
         `);
+        circle.homeLatLng = L.latLng(f.coords);
         markers.push(circle);
         bounds.push(f.coords);
     });
@@ -726,6 +728,33 @@ function drawPins() {
         bounds.push(origin.coords);
         map.fitBounds(bounds, { padding: [40, 40], maxZoom: 6 });
     }
+    spreadPins();
+}
+
+function spreadPins() {
+    if (!map) return;
+    const pins = markers.filter(m => m.homeLatLng);
+    const points = pins.map(m => map.latLngToContainerPoint(m.homeLatLng));
+    const gap = 20;
+    for (let pass = 0; pass < 8; pass++) {
+        let moved = false;
+        for (let i = 0; i < points.length; i++) {
+            for (let j = i + 1; j < points.length; j++) {
+                const dx = points[j].x - points[i].x;
+                const dy = points[j].y - points[i].y;
+                const dist = Math.hypot(dx, dy);
+                if (dist >= gap) continue;
+                const ux = dist > 0.5 ? dx / dist : 1;
+                const uy = dist > 0.5 ? dy / dist : 0;
+                const push = (gap - dist) / 2;
+                points[i] = L.point(points[i].x - ux * push, points[i].y - uy * push);
+                points[j] = L.point(points[j].x + ux * push, points[j].y + uy * push);
+                moved = true;
+            }
+        }
+        if (!moved) break;
+    }
+    pins.forEach((m, i) => m.setLatLng(map.containerPointToLatLng(points[i])));
 }
 
 function renderResults(filtered, tripType, originCode, budget, grid, countLabel, activeFilter, budgetDisplay, isLive) {
@@ -762,15 +791,20 @@ function renderResults(filtered, tripType, originCode, budget, grid, countLabel,
     const repeatCount = new Map();
     costs.forEach((c) => repeatCount.set(c, (repeatCount.get(c) || 0) + 1));
     const medianCost = costs[Math.floor(costs.length / 2)] || 1;
+    const rate = (cost) => {
+        const ratio = cost / medianCost;
+        if (ratio < 0.8) return { label: 'Great value', hint: 'Book now', cls: 'rate-great' };
+        if (ratio > 1.1) return { label: 'Above typical', hint: 'Better to wait', cls: 'rate-high' };
+        return { label: 'Fair price', hint: 'No rush', cls: 'rate-fair' };
+    };
+    const ratingVaries = new Set(filtered.map(x => rate(costOf(x, tripType)).label)).size > 1;
 
     filtered.forEach((f, index) => {
         const cost = tripType === 'round' ? f.price_round : f.price_one;
-        // Live results carry no price history, so rank each fare against the median of this search.
-        const ratio = cost / medianCost;
-
-        let rating = { label: 'Fair price', hint: 'No rush', cls: 'rate-fair' };
-        if (ratio < 0.8) rating = { label: 'Great value', hint: 'Book now', cls: 'rate-great' };
-        else if (ratio > 1.1) rating = { label: 'Above typical', hint: 'Better to wait', cls: 'rate-high' };
+        const rating = rate(cost);
+        let ratingCell = `<span class="pass-rate ${rating.cls}">${rating.label}<span class="pass-rate-hint">${rating.hint}</span></span>`;
+        if (!isLive) ratingCell = '<span class="pass-estimate">Sample, not a live fare</span>';
+        else if (!ratingVaries) ratingCell = '<span class="pass-estimate">Close to the other fares</span>';
 
         const INDONESIAN_AIRPORTS = ['DPS','SUB','KNO','LBJ','LOP','JOG','BPN','PLM','MDC','UPG','YIA','CGK','HLP','BDJ','BDO','BEJ','BIK','BKS','BMU','BTH','BUW','DJB','DJJ','ENE','GLX','GTO','KAZ','KDI','KJT','KOE','KTG','LAH','LUW','MKQ','MKW','MLG','MOF','NAM','NBX','NRE','OTI','PDG','PGK','PKN','PKU','PKY','PLW','PNK','PSU','RTG','SMQ','SOC','SOQ','SQN','SRG','SWQ','SXK','TIM','TJQ','TMC','TRK','TTE','WBA','WGP','WMX','ZRI','AMQ'];
         const isIndonesian = INDONESIAN_AIRPORTS.includes(f.airport);
@@ -819,12 +853,13 @@ function renderResults(filtered, tripType, originCode, budget, grid, countLabel,
                 <div><dt>Route</dt><dd>${sanitize(safeOrigin)} &rarr; ${sanitize(f.airport)}</dd></div>
                 <div><dt>Flight</dt><dd>${stopsLabel}</dd></div>
                 <div><dt>Airline</dt><dd>${sanitize(f.airline || '')}</dd></div>
-                <div><dt>Rating</dt><dd><span class="pass-rate ${rating.cls}">${rating.label}<span class="pass-rate-hint">${rating.hint}</span></span></dd></div>
+                <div><dt>Rating</dt><dd>${ratingCell}</dd></div>
             </dl>
             <div class="pass-fare">
                 <span class="pass-price num">${formatCurrency(cost)}</span>
                 <span class="pass-fare-note num">${sanitize(fareNote)}</span>
-                ${estimate ? '<span class="pass-fare-note pass-estimate" title="The same fare shows on more than one route. Confirm it on the booking site.">Estimated price</span>' : ''}
+                ${!isLive ? '<span class="pass-fare-note pass-sample">Sample</span>' : ''}
+                ${isLive && estimate ? '<span class="pass-fare-note pass-estimate" title="The same fare shows on more than one route. Confirm it on the booking site.">Estimated price</span>' : ''}
             </div>
             <div class="pass-actions">
                 <a href="${primaryLink}" target="_blank" rel="noopener" class="pass-btn pass-btn-primary affiliate-link" data-destination="${f.airport}" data-origin="${originCode}" data-provider="${primaryLabel.toLowerCase()}" data-price="${cost}">${primaryLabel}</a>
