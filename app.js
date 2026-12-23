@@ -631,10 +631,9 @@ async function handleSearch(skipGridAnimation = false) {
         };
         if (isLive && liveFiltered.length > 0) {
             showLive();
-            if (sampleShown) {
-                const n = liveFiltered.length;
-                setStatus('ready', `${n} live ${n === 1 ? 'fare' : 'fares'} replaced the sample.`);
-            }
+            const n = liveFiltered.length;
+            const fares = `${n} live ${n === 1 ? 'fare' : 'fares'}`;
+            setStatus('ready', sampleShown ? `${fares} replaced the sample.` : `${fares} found.`);
         } else {
             if (!sampleShown) showSample();
             if (isLive) {
@@ -757,6 +756,8 @@ function spreadPins() {
     pins.forEach((m, i) => m.setLatLng(map.containerPointToLatLng(points[i])));
 }
 
+const UNCONFIRMED_AIRLINES = /^(iberworld|partner airline)/i;
+
 function renderResults(filtered, tripType, originCode, budget, grid, countLabel, activeFilter, budgetDisplay, isLive) {
     filtered = filtered.filter(f => costOf(f, tripType) <= budget).sort((a, b) => costOf(a, tripType) - costOf(b, tripType));
     activeFilter.classList.remove('hidden');
@@ -797,14 +798,14 @@ function renderResults(filtered, tripType, originCode, budget, grid, countLabel,
         if (ratio > 1.1) return { label: 'Above typical', hint: 'Better to wait', cls: 'rate-high' };
         return { label: 'Fair price', hint: 'No rush', cls: 'rate-fair' };
     };
-    const ratingVaries = new Set(filtered.map(x => rate(costOf(x, tripType)).label)).size > 1;
+    const faresClose = costs.length > 1 && costs[costs.length - 1] <= costs[0] * 1.1;
 
     filtered.forEach((f, index) => {
         const cost = tripType === 'round' ? f.price_round : f.price_one;
         const rating = rate(cost);
         let ratingCell = `<span class="pass-rate ${rating.cls}">${rating.label}<span class="pass-rate-hint">${rating.hint}</span></span>`;
         if (!isLive) ratingCell = '<span class="pass-estimate">Sample, not a live fare</span>';
-        else if (!ratingVaries) ratingCell = '<span class="pass-estimate">Close to the other fares</span>';
+        else if (faresClose) ratingCell = '<span class="pass-estimate">Close to the other fares</span>';
 
         const INDONESIAN_AIRPORTS = ['DPS','SUB','KNO','LBJ','LOP','JOG','BPN','PLM','MDC','UPG','YIA','CGK','HLP','BDJ','BDO','BEJ','BIK','BKS','BMU','BTH','BUW','DJB','DJJ','ENE','GLX','GTO','KAZ','KDI','KJT','KOE','KTG','LAH','LUW','MKQ','MKW','MLG','MOF','NAM','NBX','NRE','OTI','PDG','PGK','PKN','PKU','PKY','PLW','PNK','PSU','RTG','SMQ','SOC','SOQ','SQN','SRG','SWQ','SXK','TIM','TJQ','TMC','TRK','TTE','WBA','WGP','WMX','ZRI','AMQ'];
         const isIndonesian = INDONESIAN_AIRPORTS.includes(f.airport);
@@ -852,7 +853,7 @@ function renderResults(filtered, tripType, originCode, budget, grid, countLabel,
             <dl class="pass-info num">
                 <div><dt>Route</dt><dd>${sanitize(safeOrigin)} &rarr; ${sanitize(f.airport)}</dd></div>
                 <div><dt>Flight</dt><dd>${stopsLabel}</dd></div>
-                <div><dt>Airline</dt><dd>${sanitize(f.airline || '')}</dd></div>
+                <div><dt>Airline</dt><dd>${sanitize(f.airline || '')}${isLive && UNCONFIRMED_AIRLINES.test(f.airline || '') ? '<span class="pass-estimate pass-airline-check">Check airline on booking site</span>' : ''}</dd></div>
                 <div><dt>Rating</dt><dd>${ratingCell}</dd></div>
             </dl>
             <div class="pass-fare">

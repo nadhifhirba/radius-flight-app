@@ -536,6 +536,7 @@ body.dark .signal-wait { background: #78350f; color: #fde68a; }
 
 body.dark .pass-fare-note { color: var(--color-slate-400); }
 .pass-estimate { font-style: italic; }
+.pass-airline-check { display: block; margin-top: 2px; font-size: 0.75rem; }
 .pass-sample { font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
 
 .pass-actions {
@@ -806,6 +807,7 @@ body.dark .rate-high { background: #7c2d12; color: #fed7aa; }
 
 @media (max-width: 767px) {
     .hero:has(#recent-searches-container:not(.hidden)) { min-height: auto; }
+    .hero.hero { justify-content: flex-start; padding-top: 6.5rem; }
 }
 
 body.dark .map-legend-title { color: var(--color-slate-400); }

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'radius-v13';
+const CACHE_NAME = 'radius-v14';
 const ASSETS_TO_PRECACHE = [
     '/',
     '/index.html',
